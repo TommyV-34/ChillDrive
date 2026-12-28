@@ -1,0 +1,219 @@
+Kızılkent Bulvarı • 25. adım
+Quaternius — Downtown City MegaKit, Standard (ücretsiz sürüm)
+https://quaternius.com/packs/downtowncitymegakit.html
+CC0 1.0 Universal, Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+Kaynak arşivin License_Standard.txt belgesi doğrulandı.
+Katalogda 153 model gösterildi. Oyun için 40 glTF parçası seçildi.
+assets/city/downtown.json içindeki ilk 40 ad ve downtown-*.jpg dosyaları
+bu setten. Geometri downtown.bin içinde yeniden paketlendi. Dokular
+küçültüldü. Tabelalar ve vitrin düzenleri bu proje için oluşturuldu.
+Aynı paket, aşağıdaki Poly Haven CC0 modellerinden kentte kullanılan
+merdiven, sahanlık, korkuluk, lamba, çöp kutusu, musluk ve bankı da içerir.
+
+Motor sesleri • 12. adım
+KIYI, POYRAZ, KIVILCIM ve BORAN için özgün motor tanımları ve akustik tepkiler.
+assets/sounds altında 24 kHz mono PCM. 11. adım WAV çıktılarından işlenmiştir.
+https://github.com/forfex/engine-sim/tree/86b2a87379050da60058da2f4fa9e3e260d70a95
+https://github.com/ange-yaghi/simple-2d-constraint-solver/tree/e009f4ff1c9c4c5874e865e893cdb62e208fb2b3
+https://github.com/Xanetis/Engine-Simulator-Xanetis-edition/tree/96a120c27a96bdd90c000b6a1bfba6f1628caa46
+TurboSound ve Afterfire kaynaklarından önceden işlenmiş sesler. MIT.
+
+Copyright (c) 2022 Ange Yaghi
+Copyright 2022 AngeTheGreat (Ange Yaghi)
+Copyright 2026 Xanetis (Xanetis edition modifications and engines)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Poly Haven — CC0 1.0
+https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+assets/surfaces içindeki her setin diff, nor_gl ve rough 1K JPG haritaları
+Rock Face 03   https://polyhaven.com/a/rock_face_03
+Asphalt 02     https://polyhaven.com/a/asphalt_02
+Brown Mud 03   https://polyhaven.com/a/brown_mud_03
+Ağaçlar, otlar ve uzak yerleşim proje içinde işlemsel üretildi.
+
+Rapier 3D 0.19.3 (@dimforge/rapier3d-compat)
+https://github.com/dimforge/rapier.js
+vendor/rapier/rapier.mjs (WebAssembly dahil) — Apache 2.0
+Lisansın tam metni vendor/rapier/Apache-2.0.txt dosyasında.
+
+Three.js r180 (0.180.0) | https://github.com/mrdoob/three.js
+vendor/three.core.min.js, vendor/three.module.min.js,
+vendor/loaders/GLTFLoader.js, vendor/utils/BufferGeometryUtils.js
+GLB üretiminde kullanılan GLTFExporter ve RoundedBoxGeometry de Three.js paketindendir.
+Araç, yol geometrisi ve sentezlenen sesler bu proje için üretildi.
+
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Açık Dünya · Şehir · assets/city/
+Poly Haven, CC0 1.0 — https://polyhaven.com/license
+Modeller 1K glTF dosyalarından seçilerek sadeleştirildi. parts.bin ve parts.json
+oyun için hazırlanan geometriyi ve malzeme eşlemesini içerir.
+James Ray Cock — https://polyhaven.com/a/modular_urban_apartments_facade
+  modular_urban_apartments_facade_plaster_diff_1k.jpg, modular_urban_apartments_facade_objects_diff_1k.jpg, modular_urban_apartments_facade_trim_02_diff_1k.jpg, modular_urban_apartments_facade_trim_01_diff_1k.jpg
+James Ray Cock — https://polyhaven.com/a/modular_factory_facade
+  26. adımda b1–b4, bd, garage, bw, bt parçaları mevcut CC0 paketten downtown.bin içine alındı.
+  modular_factory_facade_brick_diff_1k.jpg, modular_factory_facade_windows_diff_1k.jpg, modular_factory_facade_trim_01_diff_1k.jpg, modular_factory_facade_doors_diff_1k.jpg, modular_factory_facade_garage_diff_1k.jpg
+Juniix — https://polyhaven.com/a/modular_fire_escape
+  modular_fire_escape_01_diff_1k.jpg, modular_fire_escape_02_diff_1k.jpg
+Gonçalo Felício — https://polyhaven.com/a/fire_hydrant
+  fire_hydrant_diff_1k.jpg
+Josh Dean — https://polyhaven.com/a/street_lamp_01
+  street_lamp_01_diff_1k.jpg
+Josh Dean — https://polyhaven.com/a/street_lamp_02
+  street_lamp_02_diff_1k.jpg
+James Ray Cock — https://polyhaven.com/a/utility_box_01
+  utility_box_01_diff_1k.jpg
+GurJas Studios — https://polyhaven.com/a/metal_trash_can
+  metal_trash_can_diff_1k.jpg
+Kirill Sannikov — https://polyhaven.com/a/painted_wooden_bench
+  painted_wooden_bench_diff_1k.jpg
+Amal Kumar — https://polyhaven.com/a/concrete_road_barrier
+  concrete_road_barrier_diff_1k.jpg
+MP — https://polyhaven.com/a/covered_car
+  covered_car_diff_1k.jpg
+
+ambientCG, Lennart Demes, CC0 1.0 — https://ambientcg.com/license
+Facade001.jpg — https://ambientcg.com/view?id=Facade001 — 1K-JPG Color
+Facade002.jpg — https://ambientcg.com/view?id=Facade002 — 1K-JPG Color
+Facade003.jpg — https://ambientcg.com/view?id=Facade003 — 1K-JPG Color
+Facade004.jpg — https://ambientcg.com/view?id=Facade004 — 1K-JPG Color
+
+Çevrimdışı model sadeleştirme aracı meshoptimizer 0.24.0 (Arseny Kapoulkine, MIT)
+https://github.com/zeux/meshoptimizer/blob/v0.24/LICENSE.md
+Araç oyun paketine dahil değildir. Diğer tabela, vitrin ve duvar resmi tasarımları
+ChillDrive için üretildi. Referans görsel yalnızca kıyaslama belgelerinde yer alır.
+
+Altın Saat • Otoyol
+
+Poly Haven • CC0 1.0
+https://polyhaven.com/license
+assets/golden içindeki 1K renk, normal ve pürüzlülük haritaları
+Forest Leaves 03    https://polyhaven.com/a/forest_leaves_03
+Forest Leaves 04    https://polyhaven.com/a/forest_leaves_04
+Leafy Grass         https://polyhaven.com/a/leafy_grass
+Concrete Wall 007   https://polyhaven.com/a/concrete_wall_007
+Red Brick 03        https://polyhaven.com/a/red_brick_03
+Qwantani Sunset Pure Sky • 2K HDR • sun.hdr
+https://polyhaven.com/a/qwantani_sunset_puresky
+Fir Tree 01 • C varyantı kümelenmiş gövde ve seyreltilmiş dal geometrisi
+woods.bin, fir_tree_01_twig_diff_1k.jpg, fir_tree_01_twig_arm_1k.jpg, fir_tree_01_twig_nor_gl_1k.jpg ve fir_alpha.jpg
+https://polyhaven.com/a/fir_tree_01
+Asphalt 02 ve Rock Face 03 üstteki CC0 setlerinden ortak kullanılıyor.
+
+Three.js r180 • MIT • vendor/golden/CSM.js, CSMShader.js, CSMFrustum.js ve HDRLoader.js
+https://github.com/mrdoob/three.js/tree/r180/examples/jsm
+Three.js lisans metni yukarıdadır.
+Three.js r180 MIT • vendor/golden/postprocessing/Pass.js, SMAAPass.js ve shaders/SMAAShader.js (SMAA 1x).
+https://github.com/mrdoob/three.js/tree/r180/examples/jsm/postprocessing
+
+@dgreenheck/ez-tree 1.1.0 • MIT
+https://www.npmjs.com/package/@dgreenheck/ez-tree/v/1.1.0
+Oak, Ash ve Aspen parametrelerinden üretilen 9 ağaç (woods.bin),
+ash_color.png, aspen_color.png, oak_color.png ve oak_color_1k.jpg,
+oak_normal_1k.jpg, oak_roughness_1k.jpg.
+
+MIT License
+
+Copyright (c) 2024 Daniel Greenheck
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Bu çalışmada üretilen Altın Saat tabela, yol kenarı ve trafik modelleri özgündür.
+Referans görüntüleri oyuna veya yayın paketine eklenmemiştir. Karşılaştırmaların
+solunda kullanıcı tarafından sağlanan özgün görseller yer alır.
+
+vendor/trystero-0.27.0.mjs
+Trystero 0.27.0, @trystero-p2p/core ve @trystero-p2p/nostr 0.27.0 (MIT)
+https://github.com/dmotz/trystero
+Tarayıcı paketi esbuild 0.25.12 ile createTopicStrategy ve Nostr konu işleyicileri dışa aktarılarak oluşturuldu.
+Paketleme betiği tools/bundle-rtc.mjs. Aynı tarayıcıdaki pencerelerin keşfi de bu stratejiye eklenir.
+
+Copyright (c) 2021 Dan Motzenbecker
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+@noble/secp256k1 3.3.0
+https://github.com/paulmillr/noble-secp256k1
+The MIT License (MIT)
+
+Copyright (c) 2019 Paul Miller (https://paulmillr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

@@ -1,0 +1,308 @@
+{
+ "parts": {
+  "Brick_Column_Small": [
+   0,
+   64,
+   96
+  ],
+  "Brick_Column_TrimBricks": [
+   1472,
+   596,
+   894
+  ],
+  "Brick_Inset_Window": [
+   15180,
+   739,
+   1398
+  ],
+  "Brick_Inset_Window_Curved": [
+   32756,
+   898,
+   1890
+  ],
+  "Brick_Inset_Window_Curved_Small": [
+   54496,
+   747,
+   1638
+  ],
+  "Brick_Plain_3": [
+   72712,
+   4,
+   6
+  ],
+  "Brick_RedWhite_DoubleWindow": [
+   72804,
+   1370,
+   2280
+  ],
+  "Brick_Window_CurvedDouble": [
+   104764,
+   1587,
+   3345
+  ],
+  "Brick_Window_Square_Single": [
+   143194,
+   286,
+   516
+  ],
+  "Brick_Window_Trim": [
+   149946,
+   998,
+   1902
+  ],
+  "Brick_Window_Trim_Single": [
+   173710,
+   598,
+   1224
+  ],
+  "Cornice_Brick_Center": [
+   188118,
+   12,
+   18
+  ],
+  "Cornice_Metal_Center": [
+   188394,
+   60,
+   90
+  ],
+  "Cornice_Trim_Center": [
+   189774,
+   166,
+   336
+  ],
+  "Door_1": [
+   193766,
+   980,
+   2028
+  ],
+  "Door_2": [
+   217422,
+   272,
+   558
+  ],
+  "Door_3": [
+   223978,
+   408,
+   834
+  ],
+  "DoorFrame_Metal_Single": [
+   233806,
+   373,
+   717
+  ],
+  "DoorFrame_Trim": [
+   242700,
+   982,
+   2448
+  ],
+  "DoorFrame_Wooden": [
+   267236,
+   778,
+   1314
+  ],
+  "Metal_Column_Center": [
+   285424,
+   32,
+   48
+  ],
+  "Metal_FirstFloor_Window": [
+   286160,
+   236,
+   444
+  ],
+  "Metal_FullWindow": [
+   291768,
+   280,
+   624
+  ],
+  "Metal_Window": [
+   298616,
+   728,
+   1668
+  ],
+  "Metal_Window_Half": [
+   316512,
+   472,
+   924
+  ],
+  "Prop_ACUnit": [
+   327800,
+   136,
+   408
+  ],
+  "Prop_Bollard": [
+   331336,
+   225,
+   570
+  ],
+  "Prop_Drain": [
+   336976,
+   20,
+   30
+  ],
+  "Prop_ManholeCover": [
+   337436,
+   120,
+   354
+  ],
+  "Roof_4x4": [
+   340544,
+   16,
+   24
+  ],
+  "Roof_Slate_Center": [
+   340912,
+   12,
+   18
+  ],
+  "Roof_Slate_Window_1": [
+   341188,
+   531,
+   1104
+  ],
+  "Sidewalk_NoCurb_3m": [
+   354016,
+   58,
+   126
+  ],
+  "Sidewalk_Straight_3m": [
+   355428,
+   82,
+   180
+  ],
+  "Trim_Column_Center": [
+   357428,
+   114,
+   192
+  ],
+  "Trim_FirstFloor_Window_001": [
+   360092,
+   196,
+   426
+  ],
+  "Trim_Window": [
+   364864,
+   840,
+   1668
+  ],
+  "Stairs_Entrance_Concrete": [
+   385000,
+   158,
+   384
+  ],
+  "Stairs_Rails_Metal": [
+   388928,
+   888,
+   1692
+  ],
+  "Prop_Planter_Single": [
+   410072,
+   218,
+   354
+  ],
+  "stairs": [
+   415140,
+   1531,
+   2994
+  ],
+  "deck": [
+   451748,
+   1000,
+   1530
+  ],
+  "rail": [
+   474808,
+   140,
+   210
+  ],
+  "ladder": [
+   478028,
+   194,
+   324
+  ],
+  "lamp1": [
+   482556,
+   1499,
+   5277
+  ],
+  "bin": [
+   523090,
+   1225,
+   4221
+  ],
+  "hydrant": [
+   556032,
+   1159,
+   3147
+  ],
+  "bench": [
+   585506,
+   508,
+   1338
+  ],
+  "b1": [
+   598342,
+   1460,
+   3162
+  ],
+  "b2": [
+   633866,
+   1014,
+   2157
+  ],
+  "b3": [
+   658460,
+   1404,
+   2937
+  ],
+  "b4": [
+   692414,
+   2059,
+   4299
+  ],
+  "bd": [
+   742192,
+   374,
+   600
+  ],
+  "garage": [
+   750872,
+   644,
+   1173
+  ],
+  "bw": [
+   766098,
+   20,
+   57
+  ],
+  "bt": [
+   766612,
+   16,
+   30
+  ]
+ },
+ "layers": [
+  "downtown-dark_interior.jpg",
+  "downtown-lit_interior_1.jpg",
+  "downtown-lit_interior_2.jpg",
+  "downtown-redbrick_basecolor.jpg",
+  "downtown-trim_basecolor.jpg",
+  "downtown-metalconcrete_basecolor.jpg",
+  "downtown-ornaments_basecolor.jpg",
+  "downtown-concrete_asphalt_basecolor.jpg",
+  "downtown-roofslate_basecolor.jpg",
+  "downtown-concrete_basecolor.jpg",
+  "downtown-dirt_basecolor.jpg",
+  "modular_fire_escape_01_diff_1k.jpg",
+  "modular_fire_escape_02_diff_1k.jpg",
+  "street_lamp_01_diff_1k.jpg",
+  "metal_trash_can_diff_1k.jpg",
+  "fire_hydrant_diff_1k.jpg",
+  "painted_wooden_bench_diff_1k.jpg",
+  "modular_factory_facade_brick_diff_1k.jpg",
+  "modular_factory_facade_windows_diff_1k.jpg",
+  "modular_factory_facade_trim_01_diff_1k.jpg",
+  "modular_factory_facade_doors_diff_1k.jpg",
+  "modular_factory_facade_garage_diff_1k.jpg"
+ ]
+}
