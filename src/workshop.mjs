@@ -137,12 +137,15 @@ export function studio(renderer,models,current){
  const warm=new T.PointLight(0xff6633,51,11);warm.position.set(-3,1.55,1.3);
  const fill=new T.PointLight(0x8edfff,71,12);fill.position.set(3,3.5,-2);
  scene.add(key,rim,warm,fill,new T.HemisphereLight(0xd4eaff,0x948176,1.28));
- const grab=document.getElementById('rotate');
+ const grab=document.getElementById('garaj');
  let handle,angle=.89,last=performance.now(),hold=0,drag=false;
- grab.onpointerdown=e=>{drag=e.clientX;grab.setPointerCapture(e.pointerId)};
+ grab.onpointerdown=e=>{if(e.target.closest('button,input,select'))return;drag=e.clientX;grab.setPointerCapture(e.pointerId)};
  grab.onpointermove=e=>{if(drag!==false){angle+=(drag-e.clientX)*.009;drag=e.clientX;hold=performance.now()+5700}};
  grab.onlostpointercapture=()=>{drag=false};
  function frame(now){
+  if(!['ana','garaj','sur','arkadas','ayar'].includes(ui.durum())||window.playing&&ui.durum()!=='garaj'){
+   handle=requestAnimationFrame(frame);return;
+  }
   const a=innerWidth/innerHeight,small=innerWidth<=740;
   cam.position.set(0,small?1.72:1.82,small?-6.7:-7.6);
   cam.lookAt(0,.72,0);

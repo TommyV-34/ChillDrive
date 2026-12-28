@@ -1,97 +1,45 @@
 <!doctype html>
 <html lang="tr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ChillDrive · Açık Dünya</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./src/style.css?v=2386f2d4c934">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-</head>
-<body>
-<canvas id="game" aria-label="ChillDrive"></canvas>
-<div id="loading">Araç hazırlanıyor…</div>
-<section id="garage" hidden>
- <div id="rotate"><span>↔ &nbsp; Sürükleyerek döndür</span></div>
- <form id="profile">
-  <h1>Chill<span>Drive</span></h1>
-  <small id="release"></small>
-  <nav id="garageTabs"><button type="button" id="routeBtn" aria-pressed="true">Sürüş</button><button type="button" id="trimBtn" aria-pressed="false">Modifiye</button></nav>
-  <div id="driveOptions">
-  <div id="routeSettings">
-  <div class="route"><i></i> ROTA SEÇ <b></b> <span id="kilometres"></span></div>
-  <div id="routes" role="group" aria-label="Harita"></div>
-  <div id="weather" role="group" aria-label="Hava"><span>Hava</span><button type="button" value="clear" aria-pressed="true">Açık</button><button type="button" value="rain" aria-pressed="false">Hafif yağmur</button></div>
-  </div>
-  <label for="nick">Sürücü adı <small id="letters">0 / 16</small></label>
-  <input id="nick" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="İsmini yaz">
-  </div>
-  <div id="trim" hidden>
-   <div id="parts"></div><div id="tones"></div>
-   <div id="plateRow"><label>Plaka<input id="plate" maxlength="16" placeholder="En çok 8" autocomplete="off"></label>
-    <button id="randomParts" type="button">Rastgele</button><button id="factory" type="button">Sıfırla</button>
-   </div>
-  </div>
-  <label for="paint">Gövde rengi <small id="hex"></small></label>
-  <div id="palette"><div id="custom"><input type="color" id="paint" aria-label="Özel renk seç" title="Özel renk seç"></div></div>
-  <div id="modes">
-   <button type="button" id="room"><span id="roomLabel">Oda kur</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1q0-5 7-5t7 5v1m0-15a3 3 0 010 6m2 3q4 1 4 5"/></svg></button>
-   <button type="button" id="join">Kodla katıl <span>↗</span></button>
-   <button type="submit" id="solo">Tek başına <span aria-hidden="true">→</span></button>
-   <button type="button" id="reopen" hidden>Aynı odayı aç <b></b></button>
-  </div>
-  <div id="joinForm" hidden>
-   <label for="shortCode">Oda kodu <small>6 karakter</small></label>
-   <div><input id="shortCode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC-234"><button type="submit" id="enterCode">Odaya katıl →</button></div>
-   <button type="button" id="cancelJoin">← Menüye dön</button>
-  </div>
-  <button type="button" id="abortRoom" hidden>İptal</button>
-  <div id="notice" role="status"></div>
- </form>
- <div id="stats" aria-label="Araç özellikleri"></div>
- <div id="spec">
-  <button id="prevCar" aria-label="Önceki araba">‹</button>
-  <div aria-live="polite"><strong id="carName"></strong><span id="motorType"></span></div>
-  <button id="nextCar" aria-label="Sonraki araba">›</button>
-  <button id="listen"><svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1 7v2m4-5v8m4-11v14m4-11v8m4-5v2"/></svg>Motoru dinle</button>
- </div>
-</section>
-<div id="near" hidden></div>
-<div id="crash" hidden>KAZA</div>
-<div id="hud" hidden>
- <section id="tips">
- <div><kbd>W</kbd><kbd>S</kbd> Gaz / Fren <kbd>A</kbd><kbd>D</kbd> Direksiyon <kbd>Space</kbd> El freni</div>
- <div><kbd>R</kbd> Yola dön <kbd>P</kbd> Ayarlar <kbd>Q</kbd> Drift modu</div>
- <div><kbd>E</kbd> Sonraki evren <kbd>1–5</kbd> Evren seç</div>
- <div>Drift: gazdayken direksiyonu kır, Space'e dokun</div>
- </section>
- <div id="dash"><span id="driftMode" hidden>DRİFT</span><span id="gear">1</span><strong id="speed">0</strong><small>km/sa</small></div>
-</div>
-<section id="social" hidden>
- <div id="roomBar"><button id="roomCode" title="Oda kodunu kopyala"></button><strong id="roomStatus" role="status"></strong><button id="retry" hidden>Tekrar dene</button><button id="copy">Linki kopyala</button></div>
- <input id="invite" readonly hidden aria-label="Oda bağlantısı">
- <small><kbd>Tab</kbd> Sürücüler <kbd>T</kbd> Arkadaşına git</small>
- <div id="roster" hidden></div>
-</section>
-<aside id="panel" hidden>
- <header><div><h1>Sürüş ayarları</h1><div class="modeLine"><strong id="settingMode" aria-live="polite">Normal mod</strong><kbd>Q</kbd> Modu değiştir</div></div><button id="close" aria-label="Kapat">×</button></header>
- <label id="mirrorRow" for="mirror" hidden>Takipte dikiz aynası <input id="mirror" style="width:auto" type="checkbox" checked></label>
- <label id="policeRow" for="police" hidden>Polis <select id="police"><option value="off">Kapalı</option><option value="few">Az</option><option value="normal" selected>Normal</option></select></label>
- <label for="quality">Görüntü kalitesi <select id="quality"><option value="auto">Otomatik</option><option value="low">Düşük</option><option value="medium">Orta</option><option value="high">Yüksek</option></select></label>
- <label for="points">Puanları göster <input id="points" style="width:auto" type="checkbox" checked></label>
- <small id="records"></small>
- <label for="slowMotion">Uzun uçuşta ağır çekim <input id="slowMotion" style="width:auto" type="checkbox" checked></label>
- <div id="options"></div>
- <h2>Ses</h2><div id="mix"></div>
- <footer><button id="defaults">Varsayılana dön</button><button id="save">Kaydet</button></footer>
- <p><kbd>E</kbd> Sonraki evren · 1 Dağ gecesi · 2 Karakalem · 3 Neon · 4 Su altı · 5 Kağıt maket</p>
- <p><kbd>P</kbd> Paneli kapat &nbsp; <kbd>R</kbd> Yola dön &nbsp; <kbd>M</kbd> Ses &nbsp; <kbd>C</kbd> Arkaya bak</p>
-</aside>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChillDrive · Açık Dünya</title><link rel="icon" href="data:,">
+<style>body{margin:0;background:#10151e}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
+<iframe title="ChillDrive" allow="autoplay; fullscreen; clipboard-write"></iframe>
 <script>
-function loadFailure(error){
- console.error(error);
- const box=document.getElementById('loading')||document.body.appendChild(document.createElement('div'));
- box.id='loading';
- box.textContent='Yüklenemedi, Ctrl+F5 ile yenile';
+const frame=document.querySelector('iframe');
+const game=()=>frame.contentWindow;
+// Keep the lock in the top document across game frame reloads.
+let request=0;
+async function captureEscape(){
+ const id=++request;
+ window.escapeLocked=false;
+ if(!document.fullscreenElement){
+  navigator.keyboard?.unlock?.();
+  return;
+ }
+ try{
+  if(!navigator.keyboard?.lock)return;
+  await navigator.keyboard.lock(['Escape']);
+  if(id===request&&document.fullscreenElement){
+   window.escapeLocked=true;
+   game().dispatchEvent(new Event('drive-lock'));
+  }
+ }catch{/* The game also accepts Backspace without keyboard permission. */}
 }
-</script>
-<script type="module" src="./src/main.mjs?v=2386f2d4c934" onerror="loadFailure(event)"></script>
-</body></html>
+window.fullDrive=async function(toggle=false){
+ try{
+  if(!document.fullscreenElement){
+   // Don't stack a second, Esc-sensitive fullscreen session on top of F11.
+   if(!toggle&&matchMedia('(display-mode: fullscreen)').matches)return;
+   await document.documentElement.requestFullscreen();
+  }
+  else if(toggle)await document.exitFullscreen();
+ }catch{}finally{game().focus()}
+};
+document.addEventListener('fullscreenchange',()=>{
+ const active=!!document.fullscreenElement;
+ captureEscape();
+ game().dispatchEvent(new CustomEvent('drive-screen',{detail:active}));
+});
+frame.addEventListener('load',()=>game().focus());
+frame.src='./game.html'+location.search+location.hash;
+</script></html>

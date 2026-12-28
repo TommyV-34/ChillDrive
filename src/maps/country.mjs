@@ -1,5 +1,5 @@
-import {roads,pose,half,projectPeak} from './routes.mjs?v=2386f2d4c934';
-import {scenery,rand,wood,ivory,steel,glass,amber} from './scenery.mjs?v=2386f2d4c934';
+import {roads,pose,half,projectPeak} from './routes.mjs?v=7b3f56962545';
+import {scenery,rand,wood,ivory,steel,glass,amber} from './scenery.mjs?v=7b3f56962545';
 
 export function country(ground,out){
  const {site,frame}=scenery(ground,out),{orman,dag,halka,liman,rihtim}=roads;

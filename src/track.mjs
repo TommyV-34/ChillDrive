@@ -1,16 +1,20 @@
-import {mountain} from './maps/mountain.mjs?v=2386f2d4c934';
-import {motorway} from './maps/motorway.mjs?v=2386f2d4c934';
+import {mountain} from './maps/mountain.mjs?v=7b3f56962545';
+import {motorway} from './maps/motorway.mjs?v=7b3f56962545';
 
 export const maps={ open:{name:'Açık Dünya',count:1,start:0,grade:0},mountain,motorway,stunt:{name:'Stunt Alanı',count:1,start:0,grade:0},slides:{name:'Drift Parkurları',count:1,start:0,grade:0,track:[{x:0,y:0,z:0,dx:0,dz:-1}],portal:{x:0,y:0,z:10000}}},spacing=2;
-export let track,count,length,grade,start,portal,highway,stunt,open;
+export let descent,track,count,length,grade,start,portal,highway,stunt,open;
 export function selectMap(id){
  if(!Object.hasOwn(maps,id))throw Error('Bilinmeyen harita');
  ({track,count,grade,start,portal}=maps[id]);
- length=count*spacing;highway=id==='motorway';open=id==='open';stunt=id==='stunt'||open;
+ descent=id==='touge';length=(count-Number(descent))*spacing;highway=id==='motorway';open=id==='open';stunt=id==='stunt'||open;
 }
 selectMap('mountain');
-export const wrap=i=>(i%count+count)%count;
+export const wrap=i=>descent?Math.min(count-1,Math.max(0,i)):(i%count+count)%count;
 export function at(i){
+ if(descent&&(i<0||i>=count)){
+  const a=track[wrap(i)],ds=(i-wrap(i))*spacing;
+  return {...a,x:a.x+a.dx*ds,z:a.z+a.dz*ds,y:a.y-a.grade*ds};
+ }
  const j=wrap(i),q=(i-j)/count,a=track[j];
  return q?{...a,x:a.x+q*portal.x,y:a.y+q*portal.y,z:a.z+q*portal.z}:a;
 }
@@ -40,5 +44,5 @@ export function sample(p,index){
  const dx=a.dx+(b.dx-a.dx)*u,dz=a.dz+(b.dz-a.dz)*u;
  const offset=(p.z-a.z)*dx-(p.x-a.x)*dz;
  return {index:j+(u>=.5?1:0),offset,dx,dz,y:a.y+(b.y-a.y)*u,
-  slope:grade/Math.max(.5,1-offset*a.k),width:a.width+(b.width-a.width)*u};
+  slope:(a.grade??grade)/Math.max(.5,1-offset*a.k),width:a.width+(b.width-a.width)*u};
 }

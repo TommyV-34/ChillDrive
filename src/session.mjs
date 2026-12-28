@@ -1,9 +1,9 @@
-import {packMods,unpackMods,stock} from './mods.mjs?v=2386f2d4c934';
-import {pack,motion,readMotion,packWrecks,unpackWrecks} from './wire.mjs?v=2386f2d4c934';
-import {wrecks,receiveWrecks} from './traffic.mjs?v=2386f2d4c934';
-import {Stream,clock,snapshot,distance,rendezvous} from './sync.mjs?v=2386f2d4c934';
-import {peerView} from './peers.mjs?v=2386f2d4c934';
-import {dial} from './room.mjs?v=2386f2d4c934';
+import {packMods,unpackMods,stock} from './mods.mjs?v=7b3f56962545';
+import {pack,motion,readMotion,packWrecks,unpackWrecks} from './wire.mjs?v=7b3f56962545';
+import {wrecks,receiveWrecks} from './traffic.mjs?v=7b3f56962545';
+import {Stream,clock,snapshot,distance,rendezvous} from './sync.mjs?v=7b3f56962545';
+import {peerView} from './peers.mjs?v=7b3f56962545';
+import {dial} from './room.mjs?v=7b3f56962545';
 
 const $=id=>document.getElementById(id);
 export function session(profile,c,scene,audio,place){
@@ -13,7 +13,7 @@ export function session(profile,c,scene,audio,place){
  // Use an epoch for traffic only. It continues while the other tab loads
  // shaders, independently of the local player's fixed-step accumulator.
  let origin=clock()-c.roadTime*1000;
- if(c.open||c.slides)c.roadClock=now=>Math.max(0,(now-origin)*.001);
+ if(c.open||c.slides||c.pass)c.roadClock=now=>Math.max(0,(now-origin)*.001);
  if(c.open||c.traffic)c.roadUsers=()=>[c,...[...peers.values()].filter(s=>!s.last.away&&clock()-s.received<500).map(s=>s.last)];
  const pending=new Map(),peers=new Map(),pool=[],roster=$('roster'),status=$('roomStatus');
  let leaving=false,keyframe=true,room,channel,probe,probeTime=0,damage,damageSeq=0,seq=0,attempt=0,timeout,joined=host,lastList=0,cycle=[],ready=false;
@@ -31,7 +31,7 @@ export function session(profile,c,scene,audio,place){
    }
   };
  }
- copy($('roomCode'),code,code);copy($('copy'),location.href,'Linki kopyala');
+ copy($('roomCode'),code,code);copy($('copy'),(parent.fullDrive?parent:window).location.href,'Linki kopyala');
  function fail(message='Odaya ulaşılamadı. Linki ve internet bağlantını kontrol edip tekrar dene.'){
   clearTimeout(timeout);
   status.textContent=message;$('retry').hidden=false;
@@ -62,11 +62,11 @@ export function session(profile,c,scene,audio,place){
   const away=stream.last?.away;
   if(!stream.accept(p,clock()))return;
   if(away&&!p.away)stream.back=clock();
-  if((c.traffic||c.open||c.slides)&&p.joinOrder>0&&(!identity.joinOrder||p.joinOrder<identity.joinOrder)){
+  if((c.traffic||c.open||c.slides||c.pass)&&p.joinOrder>0&&(!identity.joinOrder||p.joinOrder<identity.joinOrder)){
    const earliest=Math.min(...[...peers.values()].map(s=>s.last.joinOrder||Infinity),p.joinOrder);
    if(earliest===p.joinOrder){
     const diff=p.roadTime+Math.max(0,clock()-stream.last.t)*.001-c.roadTime;
-    if(c.open||c.slides){
+    if(c.open||c.slides||c.pass){
      const error=stream.last.t-p.roadTime*1000-origin;
      origin+=!joined||Math.abs(error)>1000?error:Math.max(-5,Math.min(5,error*.2));
     }else if(!joined||Math.abs(diff)>1)c.roadTime+=diff;
@@ -85,12 +85,13 @@ export function session(profile,c,scene,audio,place){
      const ranks=members.map(p=>p.joinOrder).filter(Boolean);
      identity.joinOrder=Math.min(2**31,1+Math.max(0,...ranks));
      const first=members.find(p=>p.joinOrder===Math.min(...ranks))||members[0];
-     if(first&&c.parked&&!c.race)place(rendezvous(first),true,peers.size);
+     if(first&&c.parked&&!c.race&&!c.pass)place(rendezvous(first),true,peers.size);
     },350);
    }
   }
  }
  function send(){
+  if(identity.vehicle!==profile.vehicle||identity.color!==profile.color){identity.vehicle=profile.vehicle;identity.color=profile.color;keyframe=true}
   if(!channel||!ready)return;
   if(accessories&&profile.mods&&profile.mods!==lastKit){
    lastKit=profile.mods;accessories.send(packMods(lastKit)).catch(()=>{});
@@ -139,7 +140,7 @@ export function session(profile,c,scene,audio,place){
     });
    }
    if(c.open&&c.law){
-    const {policeLink}=await import('./police-net.mjs?v=2386f2d4c934');
+    const {policeLink}=await import('./police-net.mjs?v=7b3f56962545');
     if(current!==attempt)return;
     police=policeLink(room,c,peers);
    }
@@ -155,7 +156,7 @@ export function session(profile,c,scene,audio,place){
      s.lastProbe=probeTime;s.sync(probeTime,msg[1],now);
     }
    });
-   const race=c.open||c.slides?room.makeAction('race'):null;
+   const race=c.open||c.slides||c.pass?room.makeAction('race'):null;
    race?.onMessage((data,{peerId})=>{
     if(current===attempt&&peers.has(peerId))c.raceMessage?.(data,peerId);
    });

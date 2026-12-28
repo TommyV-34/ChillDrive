@@ -1,10 +1,12 @@
 import R from '../vendor/rapier/rapier.mjs';
 import {Vector3 as V,Quaternion} from 'three';
-import {defaults,forces,step,reset,angle,clamp} from './drive.mjs?v=2386f2d4c934';
-import {classic,nearestRoad,pose,half,district,list} from './maps/routes.mjs?v=2386f2d4c934';
-import {roadStart} from './maps/atlas.mjs?v=2386f2d4c934';
-import {control,routesTo,levels} from './police-route.mjs?v=2386f2d4c934';
-import {closing,promote} from './traffic.mjs?v=2386f2d4c934';
+import {defaults,forces,step,reset,angle,clamp} from './drive.mjs?v=7b3f56962545';
+import {classic,nearestRoad,pose,half,district,list} from './maps/routes.mjs?v=7b3f56962545';
+import {districts} from './streets.mjs?v=7b3f56962545';
+import {zone} from './maps/regions.mjs?v=7b3f56962545';
+import {roadStart} from './maps/atlas.mjs?v=7b3f56962545';
+import {control,routesTo,levels} from './police-route.mjs?v=7b3f56962545';
+import {closing,promote} from './traffic.mjs?v=7b3f56962545';
 
 const up=new V(0,1,0),gears=[0,14,25,37,49,62,78],counts=[3,1,3,6,12,20];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z,a.y-b.y);
@@ -62,8 +64,11 @@ export function patrol(c,mode='normal'){
  if(!c.open)throw Error('Polis sadece Açık Dünya’da');
  let frame=0,nav,unseen=0,caught=0,score=0,serial=0,grace=0,cool=0,radioTime=0,searchDir=1,searchAt,sectors=[];
  const units=[];
+ const local=()=>districts[classic?0:zone(c)];
  const law={mode,units,phase:'patrol',level:0,timer:0,message:'',limit:20,remote:[],respawns:0,
-  get need(){return this.mode==='off'||this.phase==='caught'?0:this.mode==='few'?Math.ceil(counts[this.level]/2):counts[this.level]},
+  get need(){
+   if(!classic&&!this.level&&this.mode!=='off')return this.mode==='few'?1:local().police;
+   return this.mode==='off'||this.phase==='caught'?0:this.mode==='few'?Math.ceil(counts[this.level]/2):counts[this.level]},
   quota(n){
    if(this.limit===n)return;
    this.limit=n;resize();
@@ -222,7 +227,7 @@ export function patrol(c,mode='normal'){
    }
    min=Math.min(min,d);
   }
-  if(!law.level&&grace<=0&&(min<36||law.remote.some(u=>distance(c,u)<36))){
+  if(!law.level&&grace<=0&&(min<(classic?36:local().alarm)||law.remote.some(u=>distance(c,u)<(classic?36:local().alarm)))){
    const region=district(c.near.r,c.near.s);
    if(Math.abs(c.speed)*3.6>(region==='Otoyol'?160:90))law.start();
   }
@@ -232,7 +237,7 @@ export function patrol(c,mode='normal'){
     law.phase='caught';law.timer=3;radio('YAKALANDIN');resize();return;
    }
    if(law.phase==='chase'){
-    if(seen)score+=.04;
+    if(seen)score+=.04*(classic?1:local().call);
     const level=1+[24,55,96,150].filter(n=>score>=n).length;
     if(level>law.level&&!law.fixedLevel){
      law.level=level;announce();
@@ -268,6 +273,7 @@ export function patrol(c,mode='normal'){
    const route=sweep?(sectors[sweep]??=routesTo(clue)):nav;
    const target=lost?{...clue,near:clue,yaw:clue.heading,speed:0,body:{linvel:()=>new V()}}:c;
    u.keys=control(u,target,route,law.level,units);
+   if(!classic&&zone(c)===2&&law.level)u.tune.power*=1.08;
    if(u.block&&distance(c,u)<30)u.block=false;
   }
  }

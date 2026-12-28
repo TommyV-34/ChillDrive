@@ -1,8 +1,8 @@
-import {wake} from './wake.mjs?v=2386f2d4c934';
-import {environment} from './surfaces.mjs?v=2386f2d4c934';
+import {wake} from './wake.mjs?v=7b3f56962545';
+import {environment} from './surfaces.mjs?v=7b3f56962545';
 import * as T from 'three';
-import {pigments} from './model.mjs?v=2386f2d4c934';
-import {worlds} from './drive.mjs?v=2386f2d4c934';
+import {pigments} from './model.mjs?v=7b3f56962545';
+import {worlds} from './drive.mjs?v=7b3f56962545';
 
 export function output(canvas,scene,camera){
  const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance'});
@@ -236,24 +236,30 @@ export function output(canvas,scene,camera){
  let cadence=0,lastDistrictReflection=-Infinity,shadowTime=-Infinity;
  function pass(car,world,night,now,first){
   const kent=car.open&&car.x<1200&&!car.wave;
+  const race=car.open&&car.race&&!car.wave&&world===5;
+  const reuse=(kent||race)&&scene.matrixWorldAutoUpdate;
   const force=resetId!==car.resetId||car.wave||now<=shadowTime;
-  const refresh=force||(kent?now-shadowTime>=(level.msaa?22:90):level.msaa||cadence++%6===0);
+  const refresh=force||(kent?now-shadowTime>=(level.msaa?49:90):level.msaa||cadence++%6===0);
   if(refresh)shadowTime=now;
   // Freeze world transforms between the reflection, colour, velocity and rear passes.
-  if(kent){scene.updateMatrixWorld();scene.matrixWorldAutoUpdate=false}
+  if(reuse){scene.updateMatrixWorld();scene.matrixWorldAutoUpdate=false}
   // Each update draws one face of the secondary 128 px reflection probe.
   // Keep reflection and shadow work on different frames where possible.
-  if(kent?force||(!refresh&&now-lastDistrictReflection>=(level.msaa?38:108))||now-lastDistrictReflection>110:refresh){
+  const due=now-lastDistrictReflection;
+  const capture=kent?(!refresh&&due>=(level.msaa?80:108))||due>110:race?refresh&&due>=16:refresh;
+  if(force||capture){
    captures[first?1:0](renderer,scene,car);
-   if(kent)lastDistrictReflection=now;
+   lastDistrictReflection=now;
   }
   renderer.shadowMap.autoUpdate=!!refresh;
   const gold=world===5?scene.userData.goldenPost:null;
   const buffer=gold?gold.target:target;
   if(gold)buffer.setSize(target.width,target.height);
   renderer.setRenderTarget(buffer);renderer.render(scene,camera);
-  renderer.shadowMap.autoUpdate=true;
+  // The traffic velocity pass needs only the previous positions, never fresh shadows.
+  renderer.shadowMap.autoUpdate=!race;
   uniforms.colorMap.value=gold?gold.run(uniforms,level.ao):buffer.texture;
+  renderer.shadowMap.autoUpdate=true;
   uniforms.depthMap.value=buffer.depthTexture;
   uniforms.velocity.value=gold?gold.motion.texture:null;
   for(let i=0;i<3;i++){
@@ -284,7 +290,7 @@ export function output(canvas,scene,camera){
   uniforms.beamFade.value=car.park&&!car.grounded?1-T.MathUtils.smoothstep(car.airTime,0,.125):1;
   renderer.render(post,ortho);
   if(gold&&!first&&level.msaa)gold.finish();
-  if(kent)scene.matrixWorldAutoUpdate=true;
+  if(reuse)scene.matrixWorldAutoUpdate=true;
  }
  let previousTime=0,resetId=-1;
  const lastCamera=new T.Vector3();

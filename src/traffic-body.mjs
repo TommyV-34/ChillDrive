@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {sizes} from './traffic.mjs?v=2386f2d4c934';
+import {sizes} from './traffic.mjs?v=7b3f56962545';
 export const palette=[0xb9b8b4,0xebeeef,0x202022,0x636769,0x184673,0xcccac6,0x484e54,0xf6f4e9,0x94322a,0x929497,0x282a30,0x426152,0xc6c5c1,0x767b7c,0x454443,0xf0eddf,0x9da2a5];
 const black=0x171719,glass=0x101924,silver=0xb8b7b1;
 // Smooth transverse sections with shared edges from sill to roof centre.

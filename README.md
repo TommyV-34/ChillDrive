@@ -16,6 +16,8 @@ ChillDrive, tek başına veya altı kişiye kadar arkadaşlarınla tarayıcıda 
 | Q | Drift modunu aç veya kapat |
 | R | Güvenli noktaya dön |
 | C | Basılı tutarak arkaya bak |
+| Esc veya Backspace | Menü / geri. Tarayıcı Esc ile tam ekrandan çıkıyorsa Backspace kullan. |
+| F | Tam ekranı aç veya kapat |
 | P / M | Ayarlar / sesi aç veya kapat |
 | Tab / T | Odadaki sürücüler / arkadaşına git |
 | Y | Yarış menüsü |

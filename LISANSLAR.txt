@@ -1,3 +1,28 @@
+Trafik ve polis · 31 ve 32. adımlar
+Mint · Free 3D Models – Cars · CC0
+https://mint.gg/free-3d-models/category/cars
+https://creativecommons.org/publicdomain/zero/1.0/
+Kaynak GLB adresleri https://mint.gg/free-3d-models/download/AD.glb
+1990s-family-sedan
+1980s-boxy-sedan
+1990s-luxury-sedan
+1990s-compact-hatchback
+1980s-boxy-station-wagon
+1990s-minivan
+black-crossover-suv
+black-city-taxi
+beverage-delivery-truck
+airport-shuttle-bus
+1990s-tuner-coupe
+black-and-white-police-car
+armored-black-suv
+container-truck
+city-transit-bus
+black-cruiser-motorcycle
+camper-van-with-awning
+Gövde ağları, üç ayrıntı düzeyi ve küçültülmüş renk dokuları
+tools/mint31.py ile assets/city/mint.bin ve mint.jpg içine işlendi.
+
 Kızılkent Bulvarı • 25. adım
 Quaternius — Downtown City MegaKit, Standard (ücretsiz sürüm)
 https://quaternius.com/packs/downtowncitymegakit.html
@@ -217,3 +242,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+36.1 · Quaternius · Animated Men Pack ve Animated Women Pack · CC0 1.0
+https://quaternius.com/packs/animatedmen.html
+https://quaternius.com/packs/animatedwomen.html
+https://creativecommons.org/publicdomain/zero/1.0/
+GLB kaynağı https://huggingface.co/datasets/codepawl/quaternius-glb/tree/4f4ad38960aafc5918fd039e32b081953d956dcd/engine
+assets/people/walk-0…5 sırasıyla Smooth Male Casual, Female Alternative, Male LongSleeve, Female Dress, Male Shirt ve Female Casual. Idle ve Walk animasyonları korundu, malzemeler köşe renklerine dönüştürüldü.

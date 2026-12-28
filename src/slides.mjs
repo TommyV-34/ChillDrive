@@ -1,8 +1,8 @@
 import {CatmullRomCurve3,Vector3} from 'three';
 import R from '../vendor/rapier/rapier.mjs';
-import {createCar,drive,reset,step,angle} from './drive.mjs?v=2386f2d4c934';
-import {driftDefaults} from './settings.mjs?v=2386f2d4c934';
-import {scoring} from './score.mjs?v=2386f2d4c934';
+import {createCar,drive,reset,step,angle} from './drive.mjs?v=7b3f56962545';
+import {driftDefaults} from './settings.mjs?v=7b3f56962545';
+import {scoring} from './score.mjs?v=7b3f56962545';
 const layouts={
  liman:[16,[[0,0],[0,-110],[25,-165],[80,-180],[125,-150],[130,-95],[165,-55],[220,-65],[255,-110],[310,-120],[345,-75],[335,-15],[285,20],[225,10],[170,30],[140,80],[85,100],[25,70]]],
  bogaz:[14,[[0,0],[10,-90],[60,-140],[125,-125],[160,-70],[215,-45],[270,-75],[290,-140],[345,-185],[410,-165],[430,-100],[395,-45],[390,20],[340,70],[265,65],[205,35],[145,45],[100,95],[40,85]]],
@@ -10,9 +10,9 @@ const layouts={
  koy:[14,[[0,0],[0,-130],[40,-190],[110,-195],[150,-140],[205,-110],[265,-135],[325,-190],[395,-175],[420,-110],[380,-60],[310,-45],[285,10],[310,70],[275,120],[200,120],[150,75],[90,60],[35,60]]]
 };
 export const titles=['Kızılkent · Liman','Boğaz · İskele','Hoshiyama · Tepe','Mavi Kıyı · Koy'];
-export const factors=[1.11,.81,1.25,.82];
+export const factors=[1,.764,1,.665];
 // Aim angle, steering feedback and handbrake thresholds for relaxed AI.
-const relaxed=[[.62,1.55,.016,.13],[.64,1.65,.016,.14],[.68,1.95,.013,.18],[.57,1.43,.017,.105]];
+const relaxed=[[.62,1.55,.016,.13],[.608,1.65,.016,.14],[.70,1.95,.013,.18],[.585,1.43,.017,.105]];
 const expert=[.8,2.5,.01,.25];
 const wrap=(t,n)=>(t%n+n)%n;
 export function circuit(id){
@@ -40,8 +40,9 @@ export function circuit(id){
    const a=at(i*L/m,side*(width/2+6.49)),b=at((i+1)*L/m,side*(width/2+6.49));
    const dx=b.x-a.x,dz=b.z-a.z;
    const v=vertices.length/3;
-   vertices.push(a.x,0,a.z,a.x,1.1,a.z,b.x,0,b.z,b.x,1.1,b.z);
-   faces.push(v,v+1,v+2,v+2,v+1,v+3);
+   for(const p of [a,b])for(const d of [-.09,.09])for(const y of [0,1.1])
+    vertices.push(p.x+Math.cos(p.heading)*d,y,p.z+Math.sin(p.heading)*d);
+   faces.push(v,v+1,v+4,v+1,v+5,v+4,v+2,v+6,v+3,v+3,v+6,v+7,v+1,v+3,v+5,v+3,v+7,v+5);
    walls.push({x:(a.x+b.x)/2,z:(a.z+b.z)/2,yaw:-Math.atan2(dx,-dz),length:Math.hypot(dx,dz)+.03});
   }
  }
@@ -54,7 +55,8 @@ export function pilot(driver,level,personality=0){
  const kk=2*(x*Math.cos(c.course)+z*Math.sin(c.course))/Math.max(1,x*x+z*z);
  const sign=Math.sign(Math.abs(kk)<.006?k(s+24):kk);
  const [aim,gain,bend,angleLimit]=level?expert:relaxed[c.vehicle];
- const ac=aim*(1+personality),target=sign*ac*Math.min(1,Math.max(Math.abs(kk),.02)*28);
+ // On the narrow ridge the heavier turbo car needs room to change direction.
+ const ac=Math.min(c.vehicle===1&&path.width<=12?.8:Infinity,aim*(1+personality)),target=sign*ac*Math.min(1,Math.max(Math.abs(kk),.02)*28);
  const error=kk*v*.55+(target-c.slip)*gain-(c.turn-kk*v)*.22;
  const cap=limit[Math.floor(wrap(s,L)*n/L)%n];
  const pull=Math.abs(kk)>bend&&c.slip*sign<angleLimit&&v>11&&v<34;

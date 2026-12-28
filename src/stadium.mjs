@@ -1,8 +1,8 @@
-import {arena} from './arena.mjs?v=2386f2d4c934';
-import {playStunts} from './stunt-games.mjs?v=2386f2d4c934';
+import {arena} from './arena.mjs?v=7b3f56962545';
+import {playStunts} from './stunt-games.mjs?v=7b3f56962545';
 import * as T from 'three';
-import {pieces,props,pinProfile,raycast,clearSpawn} from './maps/stunt.mjs?v=2386f2d4c934';
-import {soft} from './model.mjs?v=2386f2d4c934';
+import {pieces,props,pinProfile,raycast,clearSpawn} from './maps/stunt.mjs?v=7b3f56962545';
+import {soft} from './model.mjs?v=7b3f56962545';
 const V=T.Vector3,Y=new V(0,1,0),pi=Math.PI;
 function surfaceMaterial(){
  const map=new T.TextureLoader().load('./assets/golden/concrete_wall_007_diff_1k.jpg');

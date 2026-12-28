@@ -1,11 +1,11 @@
-import {celik} from './celik.mjs?v=2386f2d4c934';
-import {mese} from './mese.mjs?v=2386f2d4c934';
-import {merkez} from './merkez.mjs?v=2386f2d4c934';
-import {boulevard} from './bulvar.mjs?v=2386f2d4c934';
-import {roads,pose,half} from './routes.mjs?v=2386f2d4c934';
-import {cevre} from './cevre.mjs?v=2386f2d4c934';
-import {town,brick,sea} from './district-kit.mjs?v=2386f2d4c934';
-import {rand,wood,steel,ivory,glass,amber} from './scenery.mjs?v=2386f2d4c934';
+import {celik} from './celik.mjs?v=7b3f56962545';
+import {mese} from './mese.mjs?v=7b3f56962545';
+import {merkez} from './merkez.mjs?v=7b3f56962545';
+import {boulevard} from './bulvar.mjs?v=7b3f56962545';
+import {roads,pose,half} from './routes.mjs?v=7b3f56962545';
+import {cevre} from './cevre.mjs?v=7b3f56962545';
+import {town,brick,sea} from './district-kit.mjs?v=7b3f56962545';
+import {rand,wood,steel,ivory,glass,amber} from './scenery.mjs?v=7b3f56962545';
 const red=0xb82415;
 export function redCity(kit,ground){
  const {frame}=kit,{cut}=town(kit,0,ground);
@@ -45,6 +45,7 @@ export function redCity(kit,ground){
     for(const a of [-.65,0,.65])f.box(steel,x+a,6.98,z*1.02,.26,.48,.08,0,0,.43);
    }
   }
+  const first=kit.out.parts.length;
   for(let j=-3;j<=3;j++){
    if(r!==sanayi){
     const x=j*12;
@@ -67,6 +68,11 @@ export function redCity(kit,ground){
    }
    f.box([wood,sea,0xa7501f,steel][j+3&3],j*12,9.83,0,11.76,3.63,3.64);
    for(let k=-5;k<=5;k++)f.box(steel,j*12+k,9.81,0,.12,3.66,3.75);
+  }
+  if(r!==sanayi){
+   const items=kit.out.parts.splice(first);
+   for(const a of items)a.u=(a.z-p.z)*p.dx-(a.x-p.x)*p.dz;
+   (kit.out.trains??=[]).push({p,items});
   }
  }
  for(let j=0;j<6;j++){

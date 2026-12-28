@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {list,roads,pose} from './maps/routes.mjs?v=2386f2d4c934';
+import {list,roads,pose} from './maps/routes.mjs?v=7b3f56962545';
 
 // Paint only the shoulders of the western arc. Cut out every intersecting street.
 export function vergeMask(){

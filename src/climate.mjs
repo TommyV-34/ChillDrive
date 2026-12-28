@@ -1,5 +1,5 @@
 import {Color} from 'three';
-import {regions,blend} from './maps/regions.mjs?v=2386f2d4c934';
+import {regions,blend} from './maps/regions.mjs?v=7b3f56962545';
 const tones=regions.map(r=>({...r,mist:new Color(r.mist),sun:new Color(r.sun),ambient:new Color(r.ambient)}));
 const wet=new Color(0x506786);
 export function climate(kit,fog,csm){

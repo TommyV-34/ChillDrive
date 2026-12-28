@@ -96,7 +96,7 @@ footer{margin:17px 0}
  #room,#solo{height:46px}
 }
 #social{position:fixed;top:3%;left:3.6%;font-size:13px;max-width:92vw}
-#roomBar,#roster,.carLabel,#social small{background:#0d1426df;color:#fff6ee;border-radius:12px;box-shadow:0 3px 16px #0a10212b}
+#roomBar,#roster,#social small{background:#0d1426df;color:#fff6ee;border-radius:12px;box-shadow:0 3px 16px #0a10212b}
 #roomBar{width:fit-content;display:flex;align-items:center;gap:6px;padding:5px 5px 5px 15px}
 #roomStatus{max-width:280px;margin-right:8px;font-weight:600}
 #roomBar button{padding:7px 11px;font-size:13px;white-space:nowrap}
@@ -107,7 +107,7 @@ footer{margin:17px 0}
 #roster div{display:flex;align-items:center;gap:10px;padding:8px 0}
 #roster i{width:12px;height:12px;border-radius:6px}
 #roster span{margin-left:auto;color:#ffcc92}
-.carLabel{position:fixed;top:0;left:0;border-bottom:3px solid;padding:5px 11px;text-align:center;font-size:13px;pointer-events:none;will-change:transform}
+.carLabel{position:fixed;top:0;left:0;white-space:nowrap;text-align:center;font:800 clamp(14px,1vw,20px) 'Segoe UI',sans-serif;pointer-events:none;will-change:transform;paint-order:stroke fill;-webkit-text-stroke:2.5px #10151e;text-shadow:0 1px 3px #080b10;filter:brightness(1.25)}
 .carLabel small{display:block;color:#c8d8eb;font-size:11px}
 #panel,#social,#crash{z-index:1}
 #weather{margin-top:10px;align-items:center;font-size:14px}

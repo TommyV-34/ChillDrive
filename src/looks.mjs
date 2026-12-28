@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {regions} from './maps/regions.mjs?v=2386f2d4c934';
-import {changeWorld} from './drive.mjs?v=2386f2d4c934';
-import {roadPose,at} from './track.mjs?v=2386f2d4c934';
-import {scenery,ivory,steel,wood,amber} from './maps/scenery.mjs?v=2386f2d4c934';
+import {regions} from './maps/regions.mjs?v=7b3f56962545';
+import {changeWorld} from './drive.mjs?v=7b3f56962545';
+import {roadPose,at} from './track.mjs?v=7b3f56962545';
+import {scenery,ivory,steel,wood,amber} from './maps/scenery.mjs?v=7b3f56962545';
 
 export function nextLook(c,direct){
  if(c.wave||c.open||c.slides)return;

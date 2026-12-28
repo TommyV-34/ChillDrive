@@ -1,4 +1,4 @@
-import {length,highway} from './track.mjs?v=2386f2d4c934';
+import {length,highway} from './track.mjs?v=7b3f56962545';
 import * as T from 'three';
 const loader=new T.TextureLoader();
 function texture(asset,type,scale){
@@ -79,7 +79,8 @@ export function reflective(mat,amount){
   s.fragmentShader='uniform samplerCube localCube;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 reflDir=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
    vec3 seen=textureCube(localCube,reflDir,roughnessFactor*3.).rgb;
-   float fEdge=1.-max(0.,dot(normal,normalize(vViewPosition)));
+   if(any(isnan(seen))||any(isinf(seen)))seen=vec3(0.);
+   float fEdge=clamp(1.-dot(normal,normalize(vViewPosition)),0.,1.);
    outgoingLight+=seen*(.09+.91*pow(fEdge,3.))*${amount};
    #include <opaque_fragment>`);
  };

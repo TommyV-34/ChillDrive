@@ -1,120 +1,89 @@
 import * as T from 'three';
-import {drive,createCar,step,changeWorld,reset,damp} from './drive.mjs?v=2386f2d4c934';
-import {createSettings,rows} from './settings.mjs?v=2386f2d4c934';
-import {output} from './render.mjs?v=2386f2d4c934';
-import {selectMap} from './track.mjs?v=2386f2d4c934';
-import {expressway} from './highway.mjs?v=2386f2d4c934';
-import {mountain} from './land.mjs?v=2386f2d4c934';
-import {atmosphere} from './atmosphere.mjs?v=2386f2d4c934';
-import {loadCar} from './model.mjs?v=2386f2d4c934';
-import {tyres} from './fx.mjs?v=2386f2d4c934';
-import {session} from './session.mjs?v=2386f2d4c934';
-import {garage} from './garage.mjs?v=2386f2d4c934';
-import {governor,benchmark} from './quality.mjs?v=2386f2d4c934';
-import {feedback,courseCamera} from './feel.mjs?v=2386f2d4c934';
-import {download} from './transfers.mjs?v=2386f2d4c934';
-import {vehicles,vehicleIndex} from './engines.mjs?v=2386f2d4c934';
-import {scoreHUD} from './score.mjs?v=2386f2d4c934';
-import {sound} from './audio.mjs?v=2386f2d4c934';
+import {drive,createCar,step,changeWorld,reset,damp} from './drive.mjs?v=7b3f56962545';
+import {createSettings,rows} from './settings.mjs?v=7b3f56962545';
+import {output} from './render.mjs?v=7b3f56962545';
+import {selectMap} from './track.mjs?v=7b3f56962545';
+import {expressway} from './highway.mjs?v=7b3f56962545';
+import {mountain} from './land.mjs?v=7b3f56962545';
+import {atmosphere} from './atmosphere.mjs?v=7b3f56962545';
+import {badges} from './labels.mjs?v=7b3f56962545';
+import {loadCar} from './model.mjs?v=7b3f56962545';
+import {tyres} from './fx.mjs?v=7b3f56962545';
+import {session} from './session.mjs?v=7b3f56962545';
+import {controls,destination,bindGame} from './interface.mjs?v=7b3f56962545';
+import {garage,read} from './garage.mjs?v=7b3f56962545';
+import {governor,benchmark} from './quality.mjs?v=7b3f56962545';
+import {feedback,courseCamera} from './feel.mjs?v=7b3f56962545';
+import {download} from './transfers.mjs?v=7b3f56962545';
+import {vehicles,vehicleIndex} from './engines.mjs?v=7b3f56962545';
+import {scoreHUD} from './score.mjs?v=7b3f56962545';
+import {remember,returnOpen,switchCar} from './travel.mjs?v=7b3f56962545';
+import {orbit} from './orbit.mjs?v=7b3f56962545';
+import {sound} from './audio.mjs?v=7b3f56962545';
 
 const $=id=>document.getElementById(id);
-function setupPanel(c,settings,audio,storage){
- let levels={};
- try{levels=JSON.parse(storage?.getItem('chill.audio'))||{}}catch{}
- for(const [id,title] of Object.entries({engine:'Motor',turbo:'Turbo',environment:'Çevre',siren:'Siren'})){
-  const key='vol-'+id;
-  $('mix').insertAdjacentHTML('beforeend','<label for="'+key+'">'+title+'<output id="'+key+'-value"></output></label><input type="range" id="'+key+'">');
-  const input=$(key);
-  input.value=Number.isFinite(levels[id])?levels[id]:audio.volumes[id];
-  const change=()=>{audio.volume(id,Number(input.value));$(key+'-value').textContent='%'+input.value};
-  change();input.oninput=()=>{change();try{storage?.setItem('chill.audio',JSON.stringify(audio.volumes))}catch{}};
- }
- let message;
- function display(){
-  const values=settings.profile(c.drift);
-  $('settingMode').textContent=c.drift?'Drift modu':'Normal mod';
-  $('save').textContent='Kaydet';
-  clearTimeout(message);
-  for(const [id] of rows){
-   $(id).value=values[id];
-   $(id+'Value').textContent='%'+values[id];
-  }
- }
- for(const [id,title,help,min,max] of rows){
-  $('options').insertAdjacentHTML('beforeend','<label for="'+id+'">'+title+'<output id="'+id+'Value"></output></label><small>'+help+'</small><input type="range" id="'+id+'" min="'+min+'" max="'+max+'">');
-  $(id).oninput=()=>{settings.profile(c.drift)[id]=Number($(id).value);display()};
- }
- $('close').onclick=toggle;
- $('defaults').onclick=()=>{settings.reset(c.drift);display()};
- $('save').onclick=()=>{
-  clearTimeout(message);
-  try{settings.save(c.drift);$('save').textContent='Kaydedildi'}
-  catch{$('save').textContent='Kayıt engellendi'}
-  message=setTimeout(()=>$('save').textContent='Kaydet',1350);
- };
- display();
- return display;
-}
-const toggle=()=>{$('panel').hidden=!$('panel').hidden;document.activeElement.blur()};
-
 async function start(){
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(52,1,.12,2100);
  const draw=output($('game'),scene,cam);
- const models=vehicles.map(()=>null);
- async function ensure(i){return models[i]??=await loadCar(scene,vehicles[i].url)}
- let chosen=0;
- try{chosen=vehicleIndex(JSON.parse(localStorage.getItem('kiyi.profile'))?.vehicle)}catch{}
+ const studioScene=new T.Scene(),models=vehicles.map(()=>null);
+ async function ensure(i){return models[i]??=await loadCar(studioScene,vehicles[i].url)}
+ const chosen=vehicleIndex(read('chill.ui.araba',1));
  await ensure(chosen);
  const fx=tyres(scene),audio=sound();
- const profile=await garage(draw.renderer,models,audio,ensure,chosen);
- const model=models[profile.vehicle];
- selectMap(profile.map);
- const wait=document.createElement('div');wait.id='loading';wait.textContent='Sahne hazırlanıyor…';document.body.append(wait);
- const atlas=profile.map==='open'?await import('./maps/atlas.mjs?v=2386f2d4c934'):null;
- if(atlas){
-  wait.textContent='Açık Dünya hazırlanıyor…';
-  const path=(await import('./maps/routes.mjs?v=2386f2d4c934')).classic?'./assets/atlas.bin':'./assets/strait.bin';
-  const [map]=await download([path],'Harita indiriliyor');
-  atlas.loadAtlas(await map.arrayBuffer());
-  $('tips').querySelectorAll('div')[2].remove();$('panel').querySelector('p').remove();
- }
- const radar=atlas?(await import('./minimap.mjs?v=2386f2d4c934')).mapHUD():null;
- const slideMap=profile.map==='slides';
- const c=createCar(slideMap,profile.vehicle),classic=c.traffic||atlas?new T.Group():scene;
- c.rain=profile.rain;
- if(slideMap){c.drift=true;c.mode=1}
- const shower=c.rain?(await import('./rain.mjs?v=2386f2d4c934')).rain(scene,cam):null;
  let storage;
  try{storage=window.localStorage}catch{}
- const settings=createSettings(storage),display=setupPanel(c,settings,audio,storage);
+ const settings=createSettings(storage),display=controls(settings,audio);
+ const profile=await garage(draw.renderer,models,audio,ensure,chosen);
+ let model=await loadCar(scene,vehicles[profile.vehicle].url);
+ model.color(profile.color);model.custom(profile.mods);
+ const pass=profile.map==='touge'?await import('./maps/pass.mjs?v=7b3f56962545'):null;
+ if(pass)await pass.preparePass();
+ selectMap(profile.map);
+ const wait=document.createElement('div');wait.id='loading';wait.textContent='Sahne hazırlanıyor…';document.body.append(wait);
+ const atlas=profile.map==='open'?await import('./maps/atlas.mjs?v=7b3f56962545'):null;
+ if(atlas){
+  wait.textContent='Açık Dünya hazırlanıyor…';
+  const path=(await import('./maps/routes.mjs?v=7b3f56962545')).classic?'./assets/atlas.bin':'./assets/strait.bin';
+  const [map]=await download([path],'Harita indiriliyor');
+  atlas.loadAtlas(await map.arrayBuffer());
+
+ }
+
+ const slideMap=profile.map==='slides';
+ const c=createCar(slideMap,profile.vehicle),classic=c.traffic||atlas?new T.Group():scene;
+ c.pass=!!pass;
+ c.rain=profile.rain;
+ profile.returnOpen=garage=>returnOpen(profile,garage);profile.remember=()=>remember(c,profile);
+ if(c.open&&(profile.region||profile.spot)){c.destination=profile.spot||destination(profile.region);reset(c,true)}
+ if(slideMap){c.drift=true;c.mode=1}
+ const shower=c.rain?(await import('./rain.mjs?v=7b3f56962545')).rain(scene,cam):null;
+ display(c.drift);
  let options=settings.blend(c.mode);
  if(c.traffic){classic.userData.alternateLightRig=true;scene.add(classic)}
- const stadium=c.park&&!c.open?(await import('./stadium.mjs?v=2386f2d4c934')).stadium(scene,c,cam):null;
- const light=c.park||slideMap?null:atmosphere(classic),land=c.park||slideMap?null:c.traffic?expressway(classic,c.rain):mountain(scene,c.rain);
+ const stadium=c.park&&!c.open?(await import('./stadium.mjs?v=7b3f56962545')).stadium(scene,c,cam):null;
+ if(c.traffic||atlas)await (await import('./mint.mjs?v=7b3f56962545')).trafficModels();
+ const passDraw=pass?await (await import('./pass-view.mjs?v=7b3f56962545')).passView(scene,c):null;
+ const light=c.park||slideMap||pass?null:atmosphere(classic),land=c.park||slideMap||pass?null:c.traffic?expressway(classic,c.rain):mountain(scene,c.rain);
  let gold;
  if(c.traffic||atlas){
   const loading=$('loading')||document.createElement('div');loading.id='loading';loading.textContent='Altın Saat hazırlanıyor…';
   document.body.append(loading);
-  const {goldenHour}=await import('./golden.mjs?v=2386f2d4c934');
+  const {goldenHour}=await import('./golden.mjs?v=7b3f56962545');
   gold=await goldenHour(scene,cam,draw.renderer,!!atlas,c.rain);
   c.world=5;
-  $('tips').querySelectorAll('kbd').forEach(key=>{if(key.textContent==='1–5')key.textContent='1–6'});
+
  }
- if(stadium){
-  const tips=$('tips').querySelectorAll('div');
-  tips[1].innerHTML='<kbd>R</kbd> Son güvenli yer <kbd>P</kbd> Ayarlar <kbd>Q</kbd> Drift modu';
-  tips[2].innerHTML='Havada <kbd>W</kbd> Burnu indir <kbd>S</kbd> Kaldır <kbd>A</kbd><kbd>D</kbd> Yatır';
- }
+
  const quality=governor(q=>{c.detail=q.detail;c.shadowRange=q.shadow;draw.quality(q);gold?.quality(q)});
  let policeView,mirror;
  if(atlas){
-  const {patrol}=await import('./police.mjs?v=2386f2d4c934');
-  const view=await import('./police-view.mjs?v=2386f2d4c934');
+  const {patrol}=await import('./police.mjs?v=7b3f56962545');
+  const view=await import('./police-view.mjs?v=7b3f56962545');
   const setting=$('police');$('policeRow').hidden=false;
   try{setting.value=storage?.getItem('chill.patrol')||'normal'}catch{}
   if(!setting.value)setting.value='normal';
   const law=patrol(c,setting.value);
-  mirror=(await import('./mirror.mjs?v=2386f2d4c934')).rearMirror(draw.renderer,scene,c);
+  mirror=(await import('./mirror.mjs?v=7b3f56962545')).rearMirror(draw.renderer,scene,c);
   const rear=$('mirror');$('mirrorRow').hidden=false;
   try{rear.checked=storage?.getItem('chill.mirror')!=='off'}catch{}
   rear.onchange=()=>{try{storage?.setItem('chill.mirror',rear.checked?'on':'off')}catch{}};
@@ -170,10 +139,10 @@ async function start(){
  const stopped={...keys};
  const online=profile.action!=='solo';
  slow.disabled=online;
- const heading=courseCamera(c);
- const contest=slideMap?await (await import('./slide-view.mjs?v=2386f2d4c934')).competition(c,profile,scene,cam):null;
+ const heading=courseCamera(c),mouse=orbit($('game'));
+ const contest=slideMap?await (await import('./slide-view.mjs?v=7b3f56962545')).competition(c,profile,scene,cam):null;
  const scores=scoreHUD(c,profile,storage);
- const races=atlas?(await import('./race-view.mjs?v=2386f2d4c934')).racing(c,profile,scene,()=>{
+ const races=atlas?(await import('./race-view.mjs?v=7b3f56962545')).racing(c,profile,scene,()=>{
   follow=c.yaw;height=c.y;rise=0;fx.clear();
  }):null;
  const feel=feedback(c,online,()=>slow.checked&&!c.race,emit);
@@ -184,10 +153,11 @@ async function start(){
   if(stadium){stadium.join(friend,rank);reset(c,parked);fx.clear();return}
   c.safe=index;reset(c,parked,direction,parked?(rank%2?1.8:-1.8):0);follow=c.yaw;fx.clear();
  }):null;
+ const downhill=pass?await (await import('./pass-mode.mjs?v=7b3f56962545')).descentMode(c,scene,profile,()=>{held.clear();fx.clear();height=c.y;rise=0;follow=c.yaw}):null;
  if(contest){codes.push('KeyY');codes.splice(codes.indexOf('Digit1'),5);codes.splice(codes.indexOf('KeyE'),1)}
  let looks,showLook;
- if(!contest&&!atlas){
-  const theme=await import('./looks.mjs?v=2386f2d4c934');
+ if(!contest&&!atlas&&!pass){
+  const theme=await import('./looks.mjs?v=7b3f56962545');
   looks=theme.decorations(scene,c);
   const caption=document.createElement('div');caption.id='district';$('hud').append(caption);
   let hideLabel;
@@ -196,26 +166,31 @@ async function start(){
    caption.textContent=label;caption.style.opacity=1;
    clearTimeout(hideLabel);hideLabel=setTimeout(()=>caption.style.opacity=0,2450);
   };
-  $('tips').querySelectorAll('div')[2].innerHTML='<kbd>E</kbd> Bölge　<kbd>Shift</kbd> + <kbd>E</kbd> Evren'+(stadium?'　Havada <kbd>S</kbd> Burun yukarı':'');
+
  }
  if(gold&&!atlas)codes.push('Digit6');
  if(atlas){codes.push('KeyY');codes.splice(codes.indexOf('Digit1'),5);codes.splice(codes.indexOf('KeyE'),1)}
  if(online){
   codes.push('Tab','KeyT');
-  $('tips').insertAdjacentHTML('beforeend','<div><kbd>C</kbd> Arkaya bak <kbd>T</kbd> Arkadaşına git '+(atlas?'<kbd>Y</kbd> Yarış':'')+'</div>');
+
  }
+ const names=badges(c,profile,cam,contest);
+ const swap=switchCar(scene,c,profile,audio,model);
+ const showHUD=bindGame(c,profile,async p=>{model=await swap(p);fx.clear()},party,held,()=>{follow=c.yaw;height=c.y;rise=0;fx.clear()},contest||races);
  addEventListener('keydown',e=>{
+  if(ui.durum()!=='oyun')return;
   if(!codes.includes(e.code)||e.ctrlKey||e.altKey||e.metaKey)return;
   if(e.target.matches?.('input,select')&&e.code.startsWith('Arrow'))return;
   e.preventDefault();if(e.repeat)return;
   audio.start();held.add(e.code);
   if(e.code==='KeyY')(contest||races).toggle();
   if(e.code==='KeyT'&&!c.race)party.follow();
-  if(e.code==='KeyQ'){c.drift=!c.drift;display()}
-  if(e.code==='KeyP')toggle();
-  if(e.code==='KeyM')muted=!muted;
+  if(e.code==='KeyQ'){c.drift=!c.drift;display(c.drift)}
+  if(e.code==='KeyP'){ui.ac('esc');ui.ac('ayar')}
+  if(e.code==='KeyM'){muted=!muted;ui.bolge(muted?'Ses kapalı':'Ses açık')}
   if(e.code==='KeyE')showLook?.(e.shiftKey?-1:undefined);
   if(e.code.startsWith('Digit'))showLook?.(Number(e.code.slice(-1))-1);
+  if(e.code==='KeyR'&&downhill?.blocked())return;
   if(e.code==='KeyR'&&contest){contest.reset();fx.clear();return}
   if(e.code==='KeyR'&&!races?.blocked()&&c.law?.phase!=='caught'){reset(c);height=c.y;rise=0;follow=c.yaw;fx.clear()}
  });
@@ -226,8 +201,9 @@ async function start(){
   const before=c.resetId;
   options=settings.blend(c.mode);
   if(contest)contest.tick(keys,options);
-  else drive(c,c.law?.phase==='caught'||races?.blocked()?stopped:keys,options);
-  if(!contest)scores.tick(step);races?.tick();feel.tick();
+  else if(!downhill?.blocked())drive(c,c.law?.phase==='caught'?stopped:races?.auto()??(races?.blocked()?stopped:keys),options);
+  downhill?.tick();
+  if(!contest&&!downhill?.scored)scores.tick(step);races?.tick();feel.tick();
   if(c.shift){
    height+=c.shift.y;
    c.shift=null;fx.clear();
@@ -243,12 +219,16 @@ async function start(){
   fov=damp(fov,(c.world===5?49:51)+Math.abs(c.speed)*(c.traffic&&!c.drift?.15:.251),3);
  }
  function frame(now,warm=false){
+  const paused=!warm&&ui.durum()!=='oyun',listen=paused&&ui.durum()==='ayar'&&$('ayarIc').classList.contains('mixer');
+  if(c.changing){previous=now;requestAnimationFrame(frame);return}
+  if(paused&&!online){if(ui.durum()==='garaj')draw.renderer.setRenderTarget(null);previous=now;if(!listen)audio.play(c,true);requestAnimationFrame(frame);return}
   quality.sample(now-previous);
   const dt=Math.max(0,Math.min(.25,(now-previous)/1000));previous=now;
   keys.up=held.has('KeyW')||held.has('ArrowUp');
   keys.down=held.has('KeyS')||held.has('ArrowDown');
   keys.left=held.has('KeyA')||held.has('ArrowLeft');
   keys.right=held.has('KeyD')||held.has('ArrowRight');keys.hand=held.has('Space');
+  if(paused)Object.assign(keys,stopped,{down:c.speed>2.5,hand:Math.abs(c.speed)<=2.5});
   const elapsed=feel.scale(dt);remaining+=elapsed;
   if(c.roadClock&&!warm){
    // Frame timestamps share the same timeline as the WebRTC clock. Real
@@ -256,8 +236,8 @@ async function start(){
    c.roadTime=Math.max(0,c.roadClock(performance.timeOrigin+now)-remaining);
   }
   while(remaining+1e-10>=step){tick();remaining-=step}
-  if(!contest)scores.draw();races?.draw();
-  const reverse=held.has('KeyC'),view=follow+(reverse?Math.PI:0);
+  if(!contest&&!downhill?.scored)scores.draw();races?.draw();
+  const reverse=held.has('KeyC'),view=follow+(reverse?Math.PI:0)+mouse.update(c,now,dt,reverse);
   const si=Math.sin(view),co=Math.cos(view);
   const goldView=c.world===5;
   const h=goldView?1.96+.087*(dist-6.48):1.04+.276*dist;
@@ -267,9 +247,18 @@ async function start(){
    cam.position.y-=Math.max(-.16,Math.min(.16,c.near.slope*Math.cos(view-c.near.heading)))*dist;
    atlas.tunnelCamera(c,cam.position);
    cam.lookAt(c.x+si*4.4,c.y+1.53,c.z-co*4.4);
-   radar(c,party?.positions(),now);
+
   }
+  if(pass){const slope=pass.route.pose(c.index*2).slope*Math.cos(view-c.course);cam.position.y-=slope*dist;cam.lookAt(c.x+si*6,height+1+slope*6,c.z-co*6)}
   if(stadium)fov=stadium.camera(elapsed,options.camera/100,follow,reverse);
+  mouse.place(c,cam,view,reverse,atlas?.tunnelCamera);
+  const grid=(contest||races)?.grid?.()||0;
+  const lamps=$('countdown');if(lamps)lamps.dataset.phase=String(Math.min(3,Math.ceil(grid*3)));
+  if(grid>0&&!reverse){
+   const a=follow-1.27*grid*grid;
+   cam.position.lerp(new T.Vector3(c.x-Math.sin(a)*7,c.y+2.45,c.z+Math.cos(a)*7),Math.min(1,grid*5));
+   cam.lookAt(c.x,c.y+1,c.z);
+  }
   feel.camera(cam,reverse);effects(elapsed);
   if(c.fall){
    const a=c.fall;
@@ -279,12 +268,15 @@ async function start(){
   $('crash').hidden=!(c.fall||c.crashed);
   cam.fov=fov+Math.max(0,1.32-cam.aspect)*21;cam.updateProjectionMatrix();
   shower?.update(c,now,party?.positions());
-  fx.draw(c,elapsed);audio.play(c,warm||muted||document.hidden||!document.hasFocus());
+  fx.draw(c,elapsed);if(!listen)audio.play(c,warm||muted||document.hidden||!document.hasFocus());
   contest?.draw(dt);
+  if(paused&&ui.durum()==='garaj'){draw.renderer.setRenderTarget(null);requestAnimationFrame(frame);return}
   party?.update(cam,dt,held.has('Tab'));
+  audio.neighbours(c,contest?.bots);
   policeView?.(now);
-  draw(c,now,options.blur,(world,old)=>{
+  draw(c,now,mouse.moving?0:options.blur,(world,old)=>{
    c.look=old?c.wave.prevTheme:c.theme;looks?.(c.look);
+   if(pass){downhill.draw();passDraw();fx.style(0);model(c,1,0);party?.style(0,1);return 1}
    if(contest){contest.art(cam);fx.style(0);const n=profile.config[0]==='2'?.88:.16;model(c,n,0);party?.style(0,n);return n}
    if(stadium){stadium.update(world,c.look);fx.style(world);model(c,1,world);party?.style(world,1);return 1}
    if(gold){
@@ -299,12 +291,9 @@ async function start(){
    land(c.traffic?c:c.index,world,now,c.detail);fx.style(world);model(c,n,world);party?.style(world,n);
    return n;
   });
+  if(!warm)names();
   mirror?.(now,$('mirror').checked&&!reverse);
-  $('speed').textContent=Math.round(Math.abs(c.speed)*3.6);
-  $('hud').classList.toggle('paper',c.world===1&&(!c.wave||c.wave.age>.48));
-  $('driftMode').hidden=!c.drift;
-  $('gear').textContent=c.speed<0?'R':c.gear;
-  $('tips').style.opacity=online?(now-entered<20000?'1':'0'):goldView?(now-entered<6000?'1':'0'):(c.time<4||Math.abs(c.speed)<.4?'1':'0');
+  if(!warm&&!paused)showHUD(now,contest?.self.chain||downhill?.chain||scores.chain());
   if(!warm)requestAnimationFrame(frame);
  }
  wait.textContent='Işık ve dokular hazırlanıyor…';
@@ -320,7 +309,7 @@ async function start(){
   select.value=choice;select.onchange();
  }
  entered=previous=performance.now();wait.remove();audio.ignite();
+ window.playing=true;ui.ac('oyun');watch();if(profile.spot)sessionStorage.removeItem('chill.driftReturn');if(profile.garage){ui.ac('esc');ui.ac('garaj')}
  frame(previous);
- $('hud').hidden=false;
 }
 start().catch(window.loadFailure);

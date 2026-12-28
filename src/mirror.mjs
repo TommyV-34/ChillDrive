@@ -3,7 +3,7 @@ import * as T from 'three';
 // Render rear geometry at 320×80. Composite the cached view after the main
 // post pass, without a readback, another shadow pass or a second WebGL context.
 export function rearMirror(renderer,scene,c){
- const camera=new T.PerspectiveCamera(31,4,.22,1800),v=new T.Vector3();
+ const camera=new T.PerspectiveCamera(31,4,.22,226),v=new T.Vector3();
  const rt=new T.WebGLRenderTarget(320,80,{type:T.HalfFloatType});
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   uniforms:{viewMap:{value:rt.texture}},depthWrite:false,depthTest:false,
@@ -24,14 +24,15 @@ export function rearMirror(renderer,scene,c){
  return (now,enabled)=>{
   const law=c.law;
   if(!enabled||law.phase!=='chase'){law.mirror=null;last=-Infinity;return}
-  if(now-last>=1000/30-1e-6){
+  if(now-last>=1000/20-1e-6){
    last=now;
    camera.position.set(c.x,c.y+1.64,c.z);
    camera.lookAt(v.set(-Math.sin(c.yaw),-.077,Math.cos(c.yaw)).add(camera.position));
-   const auto=renderer.shadowMap.autoUpdate;
+   const auto=renderer.shadowMap.autoUpdate,update=scene.matrixWorldAutoUpdate;
+   scene.matrixWorldAutoUpdate=false;
    renderer.shadowMap.autoUpdate=false;
    renderer.setRenderTarget(rt);renderer.render(scene,camera);
-   renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=auto;
+   renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=auto;scene.matrixWorldAutoUpdate=update;
    law.mirror=camera;
   }
   const w=renderer.domElement.width,h=renderer.domElement.height;

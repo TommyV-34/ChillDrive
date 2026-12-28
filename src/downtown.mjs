@@ -1,4 +1,4 @@
-import {display,shopTypes,keepRight} from './shop-art.mjs?v=2386f2d4c934';
+import {display,shopTypes,keepRight} from './shop-art.mjs?v=7b3f56962545';
 import * as T from 'three';
 
 const shops=['KÖMÜR','KETEN','SAYFA','MAKAS','GÜN','DÖNENCE','MİRA','KAVİS','HARF','ÇINAR','MEYVE','BULVAR','MERCAN','İPEK','ROMAN','USTA','KORU','KADRAN','B  14   •   MERKEZ'];
@@ -72,7 +72,7 @@ function artwork(id){
  }
  return canvas;
 }
-import {download,pictures} from './transfers.mjs?v=2386f2d4c934';
+import {download,pictures} from './transfers.mjs?v=7b3f56962545';
 async function load(){
  const base='./assets/city/';
  const [manifest,mesh]=await download(['json','bin'].map(ext=>base+'downtown.'+ext),'Şehir indiriliyor');
@@ -120,8 +120,11 @@ function walls(material,sheets){
    vec2 st=kind==5.?card.xy*section.xy/3.:card.xy;
    if(kind==3.&&section.y>1.5)st*=section.xy;
    vec3 raw=texture(sheets,vec3(st,card.z)).rgb;
+   if(loc.x>2640.&&loc.z>1000.&&kind!=1.&&kind!=2.){
+    raw=mix(raw,vec3(.77,.758,.725),.82);
+   }
    float baseY=27.-.0105*(loc.z-1200.)-.000010*pow(max(0.,loc.z-1500.),2.);
-   float foot=smoothstep(-.05,1.24,loc.y-baseY);
+   float foot=loc.x>2640.&&loc.z>1000.?1.:smoothstep(-.05,1.24,loc.y-baseY);
    diffuseColor.rgb*=raw*(kind==3.?1.38:kind==4.?.52:1.)*(.55+.45*foot);
   `).replace('#include <opaque_fragment>',`
    if(kind==1.||kind==2.){
@@ -199,9 +202,9 @@ export async function downtown({root,material},street){
  let x=1e6,z=1e6,detail;
  return c=>{
   c.parkedCars=cars;
-  if((c.x-x)**2+(c.z-z)**2<4&&detail===c.detail)return;
+  if((c.x-x)**2+(c.z-z)**2<10&&detail===c.detail)return;
   detail=c.detail;
-  const radius=detail<1?28**2:74**2;
+  const radius=detail<1?28**2:57**2;
   x=c.x;z=c.z;
   hulls.count=0;
   for(const a of roofs){
@@ -218,7 +221,7 @@ export async function downtown({root,material},street){
     if((tile.x-x)**2+(tile.z-z)**2>tile.reach)continue;
     for(const p of tile.list){
      const d=(p.x-x)**2+(p.z-z)**2;
-     if(detail<1&&d>152**2)continue;
+     if(d>(detail<1?152:257)**2)continue;
      if(d>=p.max||(p.min?d<radius:p.detail&&d>=radius))continue;
      // A static bay can stay in its GPU slot across several visibility updates.
      if(live[n]!==p){

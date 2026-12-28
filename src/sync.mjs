@@ -1,13 +1,13 @@
 import {Quaternion,Vector3} from 'three';
-import {clamp,angle,worlds} from './drive.mjs?v=2386f2d4c934';
-import {count,portal,track,spacing,wrap,stunt,highway,open} from './track.mjs?v=2386f2d4c934';
-import {cleanName,validColor} from './garage.mjs?v=2386f2d4c934';
+import {clamp,angle,worlds} from './drive.mjs?v=7b3f56962545';
+import {descent,count,portal,track,spacing,wrap,stunt,highway,open} from './track.mjs?v=7b3f56962545';
+import {cleanName,validColor} from './garage.mjs?v=7b3f56962545';
 
 export const clock=()=>performance.timeOrigin+performance.now();
-export const distance=(a,b)=>Math.min(wrap(a-b),wrap(b-a))*spacing;
+export const distance=(a,b)=>(descent?Math.abs(a-b):Math.min(wrap(a-b),wrap(b-a)))*spacing;
 const axes=['x','y','z'];
 export function nearest(p,eye){
- if(stunt)return new Vector3().copy(p);
+ if(stunt||descent)return new Vector3().copy(p);
  const span=new Vector3().copy(portal);
  const delta=new Vector3().subVectors(eye,p);
  const copy=clamp(Math.round(delta.dot(span)/span.lengthSq()),-1,1);
@@ -26,13 +26,14 @@ const limits={
  throttle:[0,1],brake:[0,1],slip:[-Math.PI,Math.PI],skid:[0,1],rpm:[0,8000],
  vehicle:[0,3],roadTime:[0,1e9],ghost:[0,2],seq:[0,2**40],joinOrder:[0,2**31],time:[0,1e13],world:[0,worlds.length-1],resetId:[0,2**40],index:[0,3999]
 };
+const passBounds={x:[-1700,1500],z:[-210,3100],y:[-100,620],index:[0,6387]};
 const fields=Object.keys(limits);
 export function valid(p){
  if(!p||typeof p!=='object'||Object.keys(p).length!==fields.length+5||
     !p.name||p.name!==cleanName(p.name)||!validColor(p.color)||
     typeof p.away!=='boolean'||typeof p.fall!=='boolean')return false;
  for(const key of fields){
-  const n=p[key],range=open&&key==='x'?[-220,3820]:open&&key==='z'?[-320,2400]:stunt&&key==='x'?[-205,205]:stunt&&key==='z'?[-305,305]:highway&&key==='z'?[-8300,140]:highway&&key==='x'?[-280,280]:limits[key];
+  const n=p[key],range=descent&&passBounds[key]?passBounds[key]:open&&key==='x'?[-220,3820]:open&&key==='z'?[-320,2400]:stunt&&key==='x'?[-205,205]:stunt&&key==='z'?[-305,305]:highway&&key==='z'?[-8300,140]:highway&&key==='x'?[-280,280]:limits[key];
   if(!Number.isFinite(n)||n<range[0]||n>range[1])return false;
  }
  return (open?p.world===5:highway||p.world!==5)&&p.index<count&&[p.vehicle,p.index,p.world,p.seq,p.resetId,p.joinOrder].every(Number.isSafeInteger)&&

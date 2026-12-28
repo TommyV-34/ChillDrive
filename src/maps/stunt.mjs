@@ -79,7 +79,12 @@ function propShape(kind){
  return kind==='drum'?R.ColliderDesc.cylinder(.7,.5):R.ColliderDesc.roundCuboid(.62,.62,.62,.03);
 }
 export function buildPark(sim){
- for(const {vertices,faces} of pieces){
+ for(const side of [-1,1]){
+  sim.createCollider(R.ColliderDesc.cuboid(.2,48,300).setTranslation(side*200.2,48,0).setFriction(.45));
+  sim.createCollider(R.ColliderDesc.cuboid(200,48,.2).setTranslation(0,48,side*300.2).setFriction(.45));
+ }
+ for(const {kind,vertices,faces} of pieces){
+  if(kind==='wall')continue;
   sim.createCollider(R.ColliderDesc.trimesh(vertices,faces,R.TriMeshFlags.FIX_INTERNAL_EDGES).setFriction(.45));
  }
  const objects=props.map(p=>{

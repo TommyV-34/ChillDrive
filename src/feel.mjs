@@ -1,6 +1,6 @@
 import {Vector3,Quaternion,MathUtils} from 'three';
 import R from '../vendor/rapier/rapier.mjs';
-import {angle,clamp,step} from './drive.mjs?v=2386f2d4c934';
+import {angle,clamp,step} from './drive.mjs?v=7b3f56962545';
 
 // Springs at the same fixed cadence as input. They only move
 // the view. A kick starts with velocity, never a discontinuous camera pose.

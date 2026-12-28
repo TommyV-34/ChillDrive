@@ -1,17 +1,17 @@
-import {vergeMask,divider,cargo} from './ring-detail.mjs?v=2386f2d4c934';
-import {reflective} from './surfaces.mjs?v=2386f2d4c934';
+import {vergeMask,divider,cargo} from './ring-detail.mjs?v=7b3f56962545';
+import {reflective} from './surfaces.mjs?v=7b3f56962545';
 import * as T from 'three';
-import {buildCity} from './city.mjs?v=2386f2d4c934';
+import {buildCity} from './city.mjs?v=7b3f56962545';
 import R from '../vendor/rapier/rapier.mjs';
-import {body} from './traffic-body.mjs?v=2386f2d4c934';
-import {climate} from './climate.mjs?v=2386f2d4c934';
-import {regions,zone} from './maps/regions.mjs?v=2386f2d4c934';
-import {classic} from './maps/routes.mjs?v=2386f2d4c934';
-import {waterfront} from './maps/strait.mjs?v=2386f2d4c934';
-import {country} from './maps/country.mjs?v=2386f2d4c934';
-import {roadside,fixedBox} from './maps/ring.mjs?v=2386f2d4c934';
-import {heightAt,tiles,xyz,faces,tags,guards,tileKey} from './maps/atlas.mjs?v=2386f2d4c934';
-import {list,roads,nodes,pose,half,rail,pavement,nearestRoad,junction,district,projectPeak,ease} from './maps/routes.mjs?v=2386f2d4c934';
+import {body} from './traffic-body.mjs?v=7b3f56962545';
+import {climate} from './climate.mjs?v=7b3f56962545';
+import {regions,zone} from './maps/regions.mjs?v=7b3f56962545';
+import {classic} from './maps/routes.mjs?v=7b3f56962545';
+import {waterfront} from './maps/strait.mjs?v=7b3f56962545';
+import {country} from './maps/country.mjs?v=7b3f56962545';
+import {roadside,fixedBox} from './maps/ring.mjs?v=7b3f56962545';
+import {heightAt,tiles,xyz,faces,tags,guards,tileKey} from './maps/atlas.mjs?v=7b3f56962545';
+import {list,roads,nodes,pose,half,rail,pavement,nearestRoad,junction,district,projectPeak,ease} from './maps/routes.mjs?v=7b3f56962545';
 
 const pi=Math.PI,V=T.Vector3,rand=i=>{const n=Math.sin(i*12.568)*17278.393;return n-Math.floor(n)};
 
@@ -204,6 +204,15 @@ function surfacesFor({material,images,cityShade,rain}){
     float japan=smoothstep(2250.,2650.,p.x)*(1.-smoothstep(800.,1200.,p.y));
     c*=mix(vec3(1.32,.94,.61),vec3(.81,1.06,.95),smoothstep(1040.,1360.,p.x));
     c=mix(c,c*vec3(1.48,1.26,.76)+.08,smoothstep(2480.,2800.,p.x)*(1.-japan));
+    if(p.x>2640.&&p.y>1000.){
+     vec3 weights=pow(abs(inverseTransformDirection(vNormal,viewMatrix)),vec3(3.));
+     weights/=max(.0001,dot(weights,vec3(1.)));
+     vec3 rockTiles=texture2D(rock,place.zy*.144).rgb*weights.x+texture2D(rock,place.xy*.144).rgb*weights.z+texture2D(rock,place.xz*.144).rgb*weights.y;
+     float contour=.63+.28*smoothstep(.0,.23,fract(place.y*.52+rockTiles.g*.61));
+     vec3 clifftop=(vec3(.037,.035,.032)+rockTiles*vec3(.71,.8,.85))*contour;
+     vec3 herbs=(grass*.71+.092)*vec3(.84,1.09,.57);
+     c=mix(c,mix(clifftop,herbs,smoothstep(.46,.9,weights.y)*smoothstep(4.,12.,place.y)),smoothstep(2640.,2800.,p.x)*smoothstep(1000.,1150.,p.y));
+    }
     if(place.y<3.)c=mix(vec3(.66,.47,.29),c,smoothstep(.1,3.,place.y));
    }
    diffuseColor.rgb=c;
@@ -371,10 +380,16 @@ export async function landscape(kit,trees,fog,sun){
   }
   if(median&&a.r===roads.bulvar)continue;
   const p=new V(a.x,a.y+.54,a.z),q=new V(b.x,b.y+.54,b.z);
-  if(a.r===roads.kiyi)beam(p,q,.76,0xcfb896,stone);
+  if(!classic&&a.r===roads.halka&&zone(a)===3&&median){
+   const m=pose(a.r,a.s+2);
+   add(concrete,stone,0xb9b2a1,m.x,m.y,m.z,1,1,1,-m.heading,Math.atan(m.slope));
+   if(a.s%16===0)add(cube,light,0xf9ddc2,a.x,a.y+.63,a.z,.384,.158,.118,-a.heading);
+   continue;
+  }
+  if(!classic&&zone(a)===3&&(a.r===roads.kiyi||a.r===roads.halka))beam(p,q,.215,0xe5edf1,metal);
   else beam(p,q,median?.68:.29,classic?(median?0x9e9992:0xbcbbb3):regions[zone(a)].rail);
   box(steel,a.x,a.y+.31,a.z,.14,.93,.14);
-  if(!median)add(cube,light,orange,a.x,a.y+.78,a.z,.21,.13,.19);
+  if(!median&&(classic||zone(a)!==3))add(cube,light,orange,a.x,a.y+.78,a.z,.21,.13,.19);
  }
  function tree(p,id,i,h,spread=1){
   trees.plant(tileKey(p.x,p.z),p,h,id,rand(i)*pi*2,spread);
@@ -425,6 +440,7 @@ export async function landscape(kit,trees,fog,sun){
    float ripple=sin(sea.z*2.3+sin(sea.x*.52+time)*2.+time)+sin(sea.z*5.1+sea.x*.96+time*2.);
    float glint=pow(max(.0,1.-abs(d.x-.24+ripple*.022)),18.);
    vec3 ocean=mix(vec3(.015,.23,.31),vec3(.55,.38,.25),smoothstep(.953,1.,1.+d.y));
+   if(sea.x>2640.&&sea.z>1000.)ocean=mix(vec3(.015,.35,.42),vec3(.043,.24,.36),smoothstep(.82,1.,1.+d.y));
    gl_FragColor=vec4(ocean+vec3(1.,.84,.52)*glint*pow(max(.0,ripple*.5),5.)+.037*ripple,1.);
   }`}));
  water.rotation.x=-pi/2;water.position.set(1720,0,classic?2630:1180);root.add(water);
@@ -611,10 +627,31 @@ export async function landscape(kit,trees,fog,sun){
  add(sail,metal,red,517,52,1187,7,4,7);
  }
  const belt=classic?country(heightAt,roadside(heightAt)):waterfront(heightAt);
- const street=classic?null:await (await import('./downtown.mjs?v=2386f2d4c934')).downtown(kit,belt.bulvar);
+ const life=classic?null:(await import('./life.mjs?v=7b3f56962545')).streetscape(kit,belt);
+ const street=classic?null:await (await import('./downtown.mjs?v=7b3f56962545')).downtown(kit,belt.bulvar);
  custom=true;
  for(const p of belt.solids)solids.push(fixedBox(p));
- const shapes={cube,tube,cone,sail,rock:ball},mats={cargo:cargo(),wet:material('wall',{roughness:.16,metalness:.28}),stone,brick,metal,light,facade,acoustic,tower,cliff:materialRock,straw:material('grass',{})};
+ if(belt.bloom)(await import('./bougainvillea.mjs?v=7b3f56962545')).flowers(root,belt.bloom,belt.canvasSails,belt.vines,material);
+ const enamel=new T.MeshLambertMaterial();
+ const limestone=material('stone',{normalMap:null,roughnessMap:null,roughness:.97},s=>{
+  s.vertexShader='varying vec3 shore;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nshore=(instanceMatrix*vec4(position,1.)).xyz;');
+  s.fragmentShader='varying vec3 shore;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+   vec3 q=shore*.32;
+   vec3 w=pow(abs(inverseTransformDirection(vNormal,viewMatrix)),vec3(4.));
+   w/=max(.001,dot(w,vec3(1.)));
+   vec3 tile=w.x*texture2D(map,q.zy).rgb+w.y*texture2D(map,q.xz).rgb+w.z*texture2D(map,q.xy).rgb;
+   diffuseColor.rgb*=tile*.88+.165;`);
+ });
+ // Broken limestone shelves with short ledges and offset fracture planes.
+ const shelf=new T.CylinderGeometry(.39,.54,1,9,5,false,Math.PI/7);
+ const pos=shelf.attributes.position;
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+  const s=1+.09*Math.sin(32*y)+.085*Math.cos(16*x-9*z+7*y);
+  pos.setXYZ(i,x*s+.07*y,y+.08*x-.05*z,z*s+.046*Math.sin(14*y));
+ }
+ shelf.computeVertexNormals();
+ const shapes={cube,tube,cone,sail,shelf,rock:ball},mats={limestone,enamel,cargo:cargo(),wet:material('wall',{roughness:.16,metalness:.28}),stone,brick,metal,light,facade,acoustic,tower,cliff:materialRock,straw:material('grass',{})};
  for(const {g,m,col,x,y,z,w,t,l,yaw,rx,rz,far:visible} of belt.parts){
   far=!!visible;add(shapes[g],mats[m],col,x,y,z,w,t,l,yaw,rx,rz);
  }
@@ -630,6 +667,12 @@ export async function landscape(kit,trees,fog,sun){
  const truck=body('truck',true),paint=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide});
  for(const p of belt.trucks)add(truck,paint,0xffffff,p.x,p.y,p.z,1,1,1,p.yaw);
  custom=false;
+ // Terrain, road furniture and streamed tiles have immutable world transforms.
+ // Bake once, including sign placement, and skip the recursive matrix walk.
+ for(const group of [landmarks,...blocks.values()]){
+  group.updateMatrixWorld(true);
+  group.updateMatrixWorld=()=>{};
+ }
  // Keep one instance of each material/shape pair for shader warm-up. Build
  // the other distant buffers in idle slices, prioritising approaching tiles.
  const pending=new Map(),primed=new Set();
@@ -638,6 +681,7 @@ export async function landscape(kit,trees,fog,sun){
   mesh.matrixAutoUpdate=false;
   parts.forEach((a,i)=>{mesh.setMatrixAt(i,a.matrix);mesh.setColorAt(i,a.color)});
   mesh.castShadow=mesh.receiveShadow=m!==light;parent.add(mesh);
+  mesh.updateMatrixWorld(true);mesh.computeBoundingSphere();
  }
  for(const b of batches.values()){
   const key=b.m.id+'/'+b.g.id;
@@ -671,12 +715,12 @@ export async function landscape(kit,trees,fog,sun){
  const palette={'Otoyol':[0xffd299,.0023,4.5],'Şehir':[0xffe5b9,.0028,4.8],'Orman':[0xd7d9ab,.0102,2.45],'Sahil':[0xffdfae,.0017,5.1],'Dağ':[0xffcdaf,.00155,4.4],'Kasaba':[0xffcc88,.0029,4.6],'Liman':[0xffc598,.0024,4.2]};
  const tone=new T.Color();
  const sky=classic?null:climate(kit,fog,sun);
- let last=0;
+ let last=0,seenX=Infinity,seenZ=Infinity;
  return c=>{
   if(!c.structures){
    c.structures=solids.map(desc=>c.sim.createCollider(desc));
   }
-  city(c);street?.(c);
+  city(c);street?.(c);life?.(c);
   tunnelLights(c.near);
   if(!classic||[ring,roads.liman,roads.rihtim].includes(c.near.r)){
    const d=p=>(p.x-c.x)**2+(p.z-c.z)**2;
@@ -686,14 +730,22 @@ export async function landscape(kit,trees,fog,sun){
    }
   }
   const region=district(c.near.r,c.near.s);
+  if((c.x-seenX)**2+(c.z-seenZ)**2>16){
+  seenX=c.x;seenZ=c.z;
   for(const [id,o] of blocks){
    const t=tiles.get(id);
-   o.visible=!t||(t.x-c.x)**2+(t.z-c.z)**2<(!classic&&c.x<1200&&t.x<1200?(c.detail<1?345:465)**2:880**2);
+   o.visible=!t||(t.x-c.x)**2+(t.z-c.z)**2<(!classic&&c.x<1200&&t.x<1200?(c.detail<1?345:393)**2:880**2);
    if(pending.has(o)){
     o.userData.center=t;
     if(o.visible){pending.get(o).forEach(build);pending.delete(o)}
    }
+   if(o.visible&&c.x<1200&&!classic)for(const mesh of o.children){
+    if(!mesh.isInstancedMesh||!mesh.boundingSphere)continue;
+    const b=mesh.boundingSphere,dx=b.center.x-c.x,dz=b.center.z-c.z;
+    mesh.visible=dx*dx+dz*dz<(b.radius+235)**2;
+   }
    if(t){const hill=distant.get(id);hill.visible=!o.visible&&(classic||c.x>=1200||Math.abs(t.x-c.x)<1600&&Math.abs(t.z-c.z)<1600)}
+  }
   }
   if(!streaming&&pending.size){streaming=true;stream(c)}
   if(sky){sky(c);if(c.near.r===roads.gecit)fog.density+=.0014*ease(c.near.s/120)*ease((roads.gecit.length-c.near.s)/120);return}

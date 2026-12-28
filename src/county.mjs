@@ -1,6 +1,6 @@
-import {reflective} from './surfaces.mjs?v=2386f2d4c934';
+import {reflective} from './surfaces.mjs?v=7b3f56962545';
 import * as T from 'three';
-import {roadPose} from './track.mjs?v=2386f2d4c934';
+import {roadPose} from './track.mjs?v=7b3f56962545';
 const V=T.Vector3,pi=Math.PI,mod=(x,d)=>(x%d+d)%d;
 function noise(n){const a=Math.sin(n*153.787+32.854)*47374.293;return a-Math.floor(a)}
 function asphalt(material,images,rain){

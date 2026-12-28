@@ -70,7 +70,7 @@ export function scoreHUD(c,profile,storage){
  try{toggle.checked=storage?.getItem('chill.points')!=='off'}catch{}
  toggle.onchange=()=>{try{storage?.setItem('chill.points',toggle.checked?'on':'off')}catch{}};
  let last='';
- return {tick:s.tick,draw(){
+ return {tick:s.tick,chain:()=>toggle.checked?(s.drift.points>s.pass.points?s.drift:s.pass):{},draw(){
   const lines=[];
   if(toggle.checked&&!c.race?.time)for(const a of [s.drift,s.pass]){
    if(a.points>=1)lines.push((a===s.drift?'DRİFT':'MAKAS')+'   '+Math.floor(a.points)+'  ×'+a.combo+'    /    En iyi '+s.best[a.id]);

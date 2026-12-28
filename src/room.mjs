@@ -1,10 +1,10 @@
-import {turnServers} from './rtc-config.mjs?v=2386f2d4c934';
+import {turnServers} from './rtc-config.mjs?v=7b3f56962545';
 
 // Keep the four responsive relays from this app's Trystero selection.
 // The fifth default endpoint repeatedly rejected WebSocket upgrades (503).
 const relays=['wss://no.str.cr','wss://relay.angor.io','wss://relay.nostr.com','wss://relay.snort.social'];
 const alphabet='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-export const version='28.0';
+export const version='30.0';
 const build=version+'-'+(new URL(import.meta.url).searchParams.get('v')||'dev');
 export function newCode(){
  let code='';
@@ -19,8 +19,8 @@ export function normalize(raw){
  return code.length===6&&[...code].every(x=>alphabet.includes(x))?code:'';
 }
 export function worldOf(p){
- if(!['open','mountain','motorway','stunt','slides'].includes(p?.map)||typeof p.rain!=='boolean'||
-    typeof p.config!=='string'||!/^[0-3][01][0-7]$/.test(p.config))return null;
+ if(!['open','mountain','touge','motorway','stunt','slides'].includes(p?.map)||typeof p.rain!=='boolean'||
+    typeof p.config!=='string'||!(p.map==='touge'?/^[0-3][01][0-5][0-2]$/:/^[0-3][01][0-7]$/).test(p.config))return null;
  return {map:p.map,rain:p.rain,config:p.config};
 }
 export const invalid='Kod geçersiz. Altı karakterli oda kodunu kontrol et.';

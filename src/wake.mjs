@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {soft} from './model.mjs?v=2386f2d4c934';
+import {soft} from './model.mjs?v=7b3f56962545';
 import R from '../vendor/rapier/rapier.mjs';
 
 // Fixed pool, just two draws for the whole wake.

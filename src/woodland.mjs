@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {roadPose} from './track.mjs?v=2386f2d4c934';
+import {roadPose} from './track.mjs?v=7b3f56962545';
 // The first nine meshes are seeded oak, ash and aspen pairs from ez-tree.
 // Last pair is the clustered trunk and sampled twig canopy of fir_tree_01 C.
 export function woodland({root,images,material,clock},data,renderer){
@@ -14,7 +14,7 @@ export function woodland({root,images,material,clock},data,renderer){
   g.setIndex(new T.BufferAttribute(new Uint32Array(data,offset,count),1));offset+=4*count;
   return g;
  }
- const palette=[0xb96e26,0xd3a440,0x885225,0xb58a2e,0xaf6b28,0x979548,0xbb892e,0x7d8a44,0xdab965,0x6d7b49];
+ const palette=[0xb96e26,0xd3a440,0x885225,0xb58a2e,0xaf6b28,0x979548,0xbb892e,0x7d8a44,0xdab965,0x6d7b49,0x789064,0x537049,0x43663d];
  const tree=[],pose=new T.Object3D();
  const bark=material('bark',{color:0x947764});
  function instances(g,m,capacity,shadow){
@@ -28,9 +28,19 @@ export function woodland({root,images,material,clock},data,renderer){
  const billboard=new T.PlaneGeometry(18,18).translate(0,7,0);
  const before=renderer.getRenderTarget(),alpha=renderer.getClearAlpha();
  renderer.setClearAlpha(0);
- for(let i=0;i<10;i++){
-  const trunk=read(),leaf=read(),fir=i===9;
-  const map=images[['oak','ash','aspen','firdiff'][Math.floor(i/3)]];
+ const originals=Array.from({length:10},()=>[read(),read()]);
+ for(let i=0;i<13;i++){
+  const id=[5,9,0][i-10]??i;
+  const [trunk,leaf]=originals[id].map(m=>i<10?m:m.clone()),fir=id===9;
+  if(i>=10)for(const g of [trunk,leaf]){
+   const v=g.attributes.position;
+   for(let k=0;k<v.count;k++){
+    const y=v.getY(k);
+    const spread=i===11?.41+.29*y/14:i===12?1.44:1.24;
+    v.setXYZ(k,v.getX(k)*spread,i===12?y+Math.max(0,Math.min(1,y/6))*(14-y)*.45:y,v.getZ(k)*spread);
+   }
+  }
+  const map=images[['oak','ash','aspen','firdiff'][Math.floor(id/3)]];
   const tint=new T.Color(palette[i]);
   const props={map,side:T.DoubleSide,alphaTest:fir?.42:.29,alphaToCoverage:true,alphaMap:fir?images.alpha:null};
   const leaves=material(fir?'fir':'grass',{...props,normalScale:new T.Vector2(.16,.16),color:tint},s=>{
@@ -77,16 +87,17 @@ export function woodland({root,images,material,clock},data,renderer){
   drop(tile){sites.delete(tile)},
   update(c){
    const detail=c.detail??1,kent=c.open&&c.x<1200;
-   if(kent&&lastReset===c.resetId&&(prevX-c.x)**2+(prevZ-c.z)**2<.56&&Math.abs(c.yaw-prevYaw)<.026)return;
+   if(kent&&lastReset===c.resetId&&(prevX-c.x)**2+(prevZ-c.z)**2<2.25&&Math.abs(c.yaw-prevYaw)<.026)return;
    prevX=c.x;prevZ=c.z;prevYaw=c.yaw;
    if(!kent&&detail<1&&lastReset===c.resetId&&skip++%5)return;
    lastReset=c.resetId;
    for(const group of tree)for(const m of group)m.count=0;
+   const sx=Math.sin(c.yaw),sz=Math.cos(c.yaw);
    for(const rows of sites.values())for(const {p,h,id,rot,spread=1} of rows){
     const dx=p.x-c.x,dz=p.z-c.z;
-    if(kent&&p.x<1200&&dx*dx+dz*dz>(detail<1?115**2:285**2))continue;
+    if(kent&&p.x<1200&&dx*dx+dz*dz>(detail<1?115**2:230**2))continue;
     const dist=Math.sqrt(dx*dx+dz*dz);
-    if(dist>520*detail||dist>32&&(c.open?dx*Math.sin(c.yaw)-dz*Math.cos(c.yaw)<-16:c.z<p.z-8))continue;
+    if(dist>520*detail||dist>32&&(c.open?dx*sx-dz*sz<-16:c.z<p.z-8))continue;
     const [wood,leaves,card]=tree[id];
     pose.position.set(p.x,p.y,p.z);pose.scale.set(h*spread/14,h/14,h*spread/14);
     const angle=Math.atan2(dx,dz);

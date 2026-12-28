@@ -1,11 +1,11 @@
 import R from '../vendor/rapier/rapier.mjs';
 import {Vector3 as V,Quaternion} from 'three';
-import {interact,advanceTraffic,resetTraffic,updateWrecks,shiftTraffic,clearLane} from './traffic.mjs?v=2386f2d4c934';
-import {spawn,buildPark,restore,wheelRay,airControl,slippery,clearSpawn} from './maps/stunt.mjs?v=2386f2d4c934';
-import {restoreOpen,openStep} from './maps/atlas.mjs?v=2386f2d4c934';
-import {gripAt} from './maps/routes.mjs?v=2386f2d4c934';
-import {open,stunt,highway,track,sample,start,count,wrap,grade,portal,point,at} from './track.mjs?v=2386f2d4c934';
-import {profiles} from './profiles.mjs?v=2386f2d4c934';
+import {interact,advanceTraffic,resetTraffic,updateWrecks,shiftTraffic,clearLane} from './traffic.mjs?v=7b3f56962545';
+import {spawn,buildPark,restore,wheelRay,airControl,slippery,clearSpawn} from './maps/stunt.mjs?v=7b3f56962545';
+import {restoreOpen,openStep} from './maps/atlas.mjs?v=7b3f56962545';
+import {gripAt} from './maps/routes.mjs?v=7b3f56962545';
+import {descent,open,stunt,highway,track,sample,start,count,wrap,grade,portal,point,at} from './track.mjs?v=7b3f56962545';
+import {profiles} from './profiles.mjs?v=7b3f56962545';
 await R.init();
 export const step = 1/240;
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
@@ -59,6 +59,11 @@ function roadFloor(sim){
     faces.push(j,j+1,j+2,j+1,j+3,j+2);
    }
   }
+  if(descent)for(const i of [-2,count+1]){
+   const j=sides.length/3;
+   for(const h of [-1,3])for(const d of [-10,10])sides.push(...point(i,d,h));
+   faces.push(j,j+1,j+2,j+1,j+3,j+2);
+  }
   walls=R.ColliderDesc.trimesh(Float32Array.from(sides),Uint32Array.from(faces)).setFriction(.18);
  }
  sim.createCollider(walls);
@@ -87,7 +92,7 @@ function roadContact(c,p,v){
   return;
  }
  const hit=sample(p,c.index);
- if(hit.index<0||hit.index>=count){
+ if(!descent&&(hit.index<0||hit.index>=count)){
   const sign=hit.index<0?1:-1;
   c.shift=new V().copy(portal).multiplyScalar(sign);
   b.setTranslation(new V().copy(p).add(c.shift),true);
@@ -125,7 +130,7 @@ export function reset(c,initial=false,direction=1,offset=0){
  const b=c.body;
  const x=offset?a.x-a.dz*offset:a.x,z=offset?a.z+a.dx*offset:a.z;
  b.setTranslation(new V(x,a.y+height,z),true);
- c.q.setFromAxisAngle(up,-heading).multiply(new Quaternion().setFromAxisAngle(new V(1,0,0),c.flat||c.park?0:-direction*Math.atan(grade)));
+ c.q.setFromAxisAngle(up,-heading).multiply(new Quaternion().setFromAxisAngle(new V(1,0,0),c.flat||c.park?0:-direction*Math.atan(a.grade??grade)));
  if(c.open)c.q.premultiply(new Quaternion().setFromUnitVectors(up,c.normal));
  b.setRotation(c.q,true);
  const launch=initial||c.flat||c.park&&!c.open?0:35/3.6;
@@ -146,12 +151,12 @@ function transmission(c,speed,blend){
  if(!c.traffic&&!c.park)return 1;
  const gears=c.spec?.gears??motorGears,lo=gears[c.gear-1],hi=gears[c.gear];
  const t=clamp((speed-lo)/(hi-lo)),curve=1.02+.11*Math.sin(Math.PI*t)-.105*t*t;
- const gain=c.shiftAge<.13?.12:c.shiftAge<.34?1.16:1;
+ const sh=.13*(c.spec?.shift??1),gain=c.shiftAge<sh?.12:c.shiftAge<sh+.21?1.16:1;
  return 1+(curve*gain-1)*(1-blend)*clamp(1-Math.abs(c.steer)*15);
 }
 function suspension(c,v0,v){
  const t=c.motion,dx=(v.x-v0.x)/step,dz=(v.z-v0.z)/step;
- const si=Math.sin(c.yaw),co=Math.cos(c.yaw),soft=c.world===4?1.5:1;
+ const si=Math.sin(c.yaw),co=Math.cos(c.yaw),soft=(c.world===4?1.5:1)*(c.spec?.body??1);
  const spring=(x,rate,w,z,target)=>rate+step*(w*w*(target-x)-2*z*w*rate);
  t.dp=spring(t.pitch,t.dp,10.5,.38,clamp(dx*si-dz*co,-16,16)*.0052*soft);
  t.dr=spring(t.roll,t.dr,9.5,.42,clamp(dx*co+dz*si,-14,14)*.0068*soft);
@@ -193,12 +198,14 @@ function supportBody(c,center,vel,omega){
 function roadNormal(c){
  if(c.flat)return up;
  const a=track[c.index];
- return new V(a.dx*grade,1,a.dz*grade).normalize();
+ return new V(a.dx*(a.grade??grade),1,a.dz*(a.grade??grade)).normalize();
 }
 export function forces(c,k,o){
  const {body:b,q,spec}=c;
  const scale=spec?.scale??1,kg=spec?.mass??mass,yawI=inertia*(spec?.I??1);
  const card=c.vehicle===2,boran=c.vehicle===3;
+ // Normal ve drift modunun ayri ayari: gecis c.mode ile yumusak.
+ const of=n=>{const x=spec?.[n]??1;return x+((spec?.slide?.[n]??x)-x)*c.mode};
  const center=new V().copy(b.translation()),vel=new V().copy(b.linvel());
  const omega=new V().copy(b.angvel()),speed=vel.length();
  const axis=new V(0,0,-1).applyQuaternion(q);
@@ -212,12 +219,12 @@ export function forces(c,k,o){
  const blend=clamp((deg-4)/7),slidePower=m*Math.max(blend*blend*(3-2*blend),+!!k.hand,clamp((Math.abs(c.steer)-.08)/.2));
  const fast=(c.traffic||c.park)?1-slidePower:0;
  const hs=(c.traffic||c.park)?clamp((speed-25)/15)*(1-m):0;
- const u=clamp(c.press/(.8-.35*m));
+ const u=clamp(c.press/((.8-.35*m)*(1+((spec?.turnin??1)-1)*(1-m))));
  const target=dir*(.35+.65*u*u*(3-2*u));
  // With less lock at speed, keep short lane-change taps effective. Take
  // up the initial input faster and ease out small corrections on release.
  const rate=dir?11.8+20*hs*(1-u):14-10*hs*clamp(2-2*Math.abs(c.steer));
- c.steer=damp(c.steer,target,rate*100/o.smooth/(spec?.smooth??1));
+ c.steer=damp(c.steer,target,rate*100/o.smooth/of('smooth'));
  const thr=c.throttle=damp(c.throttle,+(k.up&&!k.down),k.up?7*(1-m)+4*m:12*(1-m)+3*m);
  c.brake=damp(c.brake,+k.down,14);
  c.reverseTime=k.down&&forward<.35?c.reverseTime+step:0;
@@ -226,7 +233,7 @@ export function forces(c,k,o){
   const pressure=thr*clamp((c.rpm-2600)/2200);
   c.pressure=damp(c.pressure,pressure,pressure>c.pressure?3.2:6);
  }
- const power=spec?spec.P*(1-spec.lag*(1-c.pressure)):1;
+ const power=spec?of('P')*(1-spec.lag*(1-c.pressure)):1;
  const sl=clamp((sa-.14)/.16);
  c.hb=k.hand?1:Math.max(0,c.hb-step/.7);
  c.loose=Math.max(sl,k.hand?1:0,c.loose-step/(k.up?1.4:.35));
@@ -236,17 +243,18 @@ export function forces(c,k,o){
  const kick=m*clamp((c.press-.05)/.2)*thr*steering;
  const traction=(1-(.45*(1-.5*hs)+.2*m)*(1-hold)*(1-kick)*Math.min(1,steering*1.4))*(1-.3*hold*excess)
   *(1-slidePower*(1-hold)*(.35+.65*clamp((speed-22)/12)));
- const tail=boran?(1-m):0;
+ const tail=boran?(1-m)*(1-.8*clamp((speed-36)/22)):0;
  const catchRear=tail*clamp((deg-6)/9);
- const rearGrip=(1+tail*clamp((deg-10)/9)*1.5)*(1+.65*(1-m)*(1-hold)*(1-kick))*(1-.35*c.hb)*(1-.35*m*(.4+.6*thr));
+ const loose=1-(spec?.tail??0)*(1-m)*thr*steering*(1-clamp((speed-30)/28));
+ const rearGrip=loose*(1+tail*clamp((deg-10)/9)*1.5)*(1+.65*(1-m)*(1-hold)*(1-kick))*(1-.35*c.hb)*(1-.35*m*(.4+.6*thr));
  const frontGrip=1+.35*(1-.5*(1-m)*over)*steering*(1-hold);
- const lock=steeringGain*(.208+.055*Math.exp(-12*c.slip*c.slip)+.28/(1+speed*speed/140))*o.steering/100*(spec?.steering??1);
+ const lock=steeringGain*(.208+.055*Math.exp(-12*c.slip*c.slip)+.28/(1+speed*speed/140))*o.steering/100*of('steering');
  const cap=1.48*9.81*.7*2.78/Math.max(30,speed*speed)+.12;
  const lk=lock+(Math.min(lock,cap)-lock)*hs;
  const correction=assist*(o.counter*.01)*((.92-.08*m-.2*m*thr*(1-steering))*c.slip*(.95+.77*c.slip**2)+c.turn*.09);
  // Limit combined steering and countersteer to keep the front tyres responsive on reversal.
  c.front=clamp(c.steer*lk-correction,-steeringLimit,steeringLimit);
- const h=handling(c),grip=(spec?.grip??1)*o.grip*.01*h.grip*(1-.35*c.impact)*(c.rain?.9:1);
+ const h=handling(c),aero=1+((spec?.aero??1)-1)*clamp((speed-22)/33)*(1-m),grip=of('grip')*aero*o.grip*.01*h.grip*(1-.35*c.impact)*(c.rain?.9:1);
  const vertical=c.park?up.clone().applyQuaternion(q):up;
  const normals=c.park?new V():null;
  // Keep launch gearing separate from the top-gear drag balance.
@@ -279,10 +287,10 @@ export function forces(c,k,o){
    const room=1-hs*(1-Math.sqrt(Math.max(.05,1-(.9*Math.abs(lateral))**2)));
    drive=Math.min(drive,room*peak);
   }
-  const brake=reverse?0:scale*1.25*c.brake*(front?5650:3380);
-  const limit=!reverse&&c.brake>.05?(front?1-.35*steering:.6-.25*steering):.97;
-  let fx=clamp(drive-(brake+scale*92)*Math.tanh(vx*3),-limit*peak,.97*peak);
-  const utilization=clamp(Math.abs(fx)/peak*(front?1:o.drift*(spec?.drift??1)*.0134*(1-.63*catchRear)),0,.985);
+  const brake=reverse?0:scale*1.25*(spec?.brake??1)*c.brake*(front?5650:3380);
+  const limit=!reverse&&c.brake>.05?(front?1-.35*steering:.6-.25*steering)*Math.min(1,spec?.brake??1):.97;
+  let fx=clamp(drive-(brake+scale*92)*Math.tanh(vx*3),-limit*peak,Math.min(1.12,.97*(spec?.hook??1))*peak);
+  const utilization=clamp(Math.min(1,Math.abs(fx)/peak)*(front?1:o.drift*of('drift')*.0134*(1-.63*catchRear)),0,.985);
   let fy=peak*lateral*Math.sqrt(1-utilization**2)*(front?frontGrip:rearGrip);
   if(k.hand&&!front){
    const scale=-peak*.74/Math.max(.75,Math.hypot(vx,vy));
@@ -355,7 +363,7 @@ export function forces(c,k,o){
  }
  // Ease the yaw damper as the body rotates back towards its direction of travel.
  const unwind=hold*c.throttle*clamp(-c.turn*c.slip*4);
- const damping=(boran?m*clamp((deg-46)/5)*.8:0)+tail*(2.4*clamp((deg-8)/10)+1.6*(1-thr))+1.16*o.spinAssist*.01*(1-.5*unwind)*(k.hand?1:1+1.2*c.brake)+(1-thr)*o.recovery*.012*(1-.6*m);
+ const damping=(spec?.calm??0)*(1-m)*clamp((speed-30)/25)+(boran?m*clamp((deg-46)/5)*.8:0)+tail*(2.4*clamp((deg-8)/10)+1.6*(1-thr))+1.16*o.spinAssist*.01*(1-.5*unwind)*(k.hand?1:1+1.2*c.brake)+(1-thr)*o.recovery*.012*(1-.6*m);
  if(c.fall&&c.world===3)b.applyImpulse(new V(0,kg*(6.7-vel.y*1.25)*step,0),true);
  b.applyTorqueImpulse(vertical.clone().multiplyScalar(-omega.dot(vertical)*yawI*damping*contact*.25*step*(1-.7*c.impact)),true);
  const cornerDrag=(250*(1-hs)*(1-m)*clamp((speed-22)/10)+420*m*over)*u*steering;
@@ -445,6 +453,12 @@ export function drive(c,k,o){
   }else{
    t.age+=step;
    if(k.up&&!k.down&&!k.hand)t.power+=step;
+   // A stationary driver beyond the road edge can be boxed in by
+   // guardrails or buildings. Keep legitimate stops and braking intact.
+   if(c.open&&!c.police&&t.age>=2&&t.power>1.5&&k.up&&!k.hand&&Math.abs(c.speed)<2&&
+      Math.abs(v.y)<1&&c.near.dist>c.near.r.width/2-.8){
+    reset(c);return;
+   }
    if(t.age>8&&t.power>3.5&&k.up&&!k.hand&&Math.abs(c.speed)<3&&Math.abs(v.y)<2){
     if(c.traffic)c.safe=c.index;
     if(c.park&&!c.open){
@@ -470,7 +484,8 @@ export function drive(c,k,o){
   const reserve=480*clamp((speed-25)/15)*(1-c.mode);
   revs+=clamp(c.rpm-revs,0,reserve);
  }
- c.rpm=damp(c.rpm,clamp(revs,idle,limit),9);
+ const ceiling=c.gear===ratios.length-1?limit*.96:limit;
+ c.rpm=Math.min(ceiling,damp(c.rpm,clamp(revs,idle,ceiling),9));
  if(speed>.25&&!c.fall){
   c.time+=step;
  }

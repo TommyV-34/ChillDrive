@@ -1,6 +1,6 @@
-import {roads} from './routes.mjs?v=2386f2d4c934';
-import {streets} from './kent-kit.mjs?v=2386f2d4c934';
-import {steel,ivory,rand} from './scenery.mjs?v=2386f2d4c934';
+import {roads} from './routes.mjs?v=7b3f56962545';
+import {streets} from './kent-kit.mjs?v=7b3f56962545';
+import {steel,ivory,rand} from './scenery.mjs?v=7b3f56962545';
 const pi=Math.PI;
 export function mese(kit){
  const {place,walk}=streets(kit,roads.cadde8);

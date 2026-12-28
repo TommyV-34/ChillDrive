@@ -1,14 +1,19 @@
-import {worlds,clamp} from './drive.mjs?v=2386f2d4c934';
+import {motorRig} from './motor.mjs?v=7b3f56962545';
+import {blend} from './maps/regions.mjs?v=7b3f56962545';
+import {worlds,clamp} from './drive.mjs?v=7b3f56962545';
 
-import {vehicles,vehicleIndex,prepare,voice} from './engines.mjs?v=2386f2d4c934';
-import {profiles} from './profiles.mjs?v=2386f2d4c934';
-import {track} from './track.mjs?v=2386f2d4c934';
+import {vehicles,vehicleIndex,prepare,voice} from './engines.mjs?v=7b3f56962545';
+import {profiles} from './profiles.mjs?v=7b3f56962545';
+import {track} from './track.mjs?v=7b3f56962545';
 
 export function sound(context){
  let ctx,master,water,road,rainfall,spray,slip,wind,air,noiseBuffer,pipe,samples,echo;
- const buses={},volumes={engine:100,turbo:100,environment:75,siren:80};
- let request=0,bed,variation=0,engine,id,spool,popIndex=-1,previewFrame,ignition=-10,last=0,boost=0;
- let gear=1,shift=-1,blip=-1,lastLoad=0,lastPop=-1,roof=false,nextProbe=0;
+ let city,surf,rail,birdAt=0,chirpAt=0;
+ const buses={},volumes={engine:100,turbo:100,pop:100,slip:75,rain:75,road:75,environment:75,siren:80};
+ let request=0,variation=0,engine,id,popIndex=-1,previewFrame,ignition=-10,last=0,boost=0;
+ let fullSince=0,gear=1,shift=-1,blip=-1,lastLoad=0,lastPop=-1,roof=false,nextProbe=0;
+ let style='Tok',rig,ready,driver,output,shelf,active=false;
+ function character(value){style=['Açık','Eski'].includes(value)?value:'Tok'}
  function volume(key,value){
   volumes[key]=clamp(value,0,100);
   if(ctx)buses[key].gain.setTargetAtTime(volumes[key]/100,ctx.currentTime,.02);
@@ -42,35 +47,35 @@ export function sound(context){
   echo=gain(water);
   for(const sec of [.071,.127,.193]){
    const delay=ctx.createDelay(.3);delay.delayTime.value=sec;
-   buses.engine.connect(delay);buses.turbo.connect(delay);
+   buses.pop.connect(delay);buses.engine.connect(delay);buses.turbo.connect(delay);
    const wall=filter(echo,'lowpass',2200,.5);delay.connect(wall);
    wall.connect(gain(delay,.34));
   }
   pipe=filter(buses.engine,'lowpass',1400,.62);
   const env=buses.environment;
-  rainfall=noise(env,3260,.54);spray=noise(env,1940,.92);
-  road=noise(env,325,.78);slip=noise(env,1310,4.7);wind=noise(env,510,.56);air=noise(env,400,.8);
-  spool=gain(buses.turbo);
+  city=noise(env,129,.62);surf=noise(env,855,.81);rail=noise(env,244,1.4);
+  rainfall=noise(buses.rain,3260,.54);spray=noise(buses.rain,1940,.92);
+  road=noise(buses.road,325,.78);slip=noise(buses.slip,1310,4.7);wind=noise(buses.road,510,.56);air=noise(env,400,.8);
+  output=gain(ctx.destination);
+  shelf=filter(output,'highshelf',2900,.7);
+  ready=motorRig(ctx,shelf,buses).then(r=>{rig=r;driver=r?.channel()}).catch(()=>{});
  }
  async function select(index){
   const serial=++request;
   cancelAnimationFrame(previewFrame);
   start();
-  master.gain.setTargetAtTime(0,ctx.currentTime,.012);
+  quiet();
   if(id===vehicleIndex(index))return true;
-  const bank=await prepare(ctx,index);
+  const [bank]=await Promise.all([prepare(ctx,index),ready]);
   if(serial!==request)return false;
   id=vehicleIndex(index);samples=bank;
   engine?.stop();engine=voice(ctx,samples,id,pipe);
-  bed?.stop();bed=null;spool.gain.setTargetAtTime(0,ctx.currentTime,.01);
-  if(samples.spool){
-   bed=ctx.createBufferSource();bed.buffer=samples.spool;bed.loop=true;bed.connect(spool);bed.start();
-  }
+  active=false;
   return true;
  }
  function ignite(){
   const t=ignition=ctx.currentTime;
-  gear=1;shift=blip=lastPop=-1;lastLoad=boost=0;
+  fullSince=t;gear=1;shift=blip=lastPop=-1;lastLoad=boost=0;
   sample('startup',t,.88,buses.engine,.018);
  }
  async function preview(index){
@@ -81,7 +86,7 @@ export function sound(context){
    const rpm=profiles[id].idle+(profiles[id].limit-profiles[id].idle)*.98*clamp((t-1.18)/1.95)*Math.exp(-Math.max(0,t-3.13)*1.95);
    play({speed:0,world:0,gear:1,rpm,throttle:+load,skid:0},false);
    if(t<5.2)previewFrame=requestAnimationFrame(listen);
-   else master.gain.setTargetAtTime(0,ctx.currentTime,.09);
+   else quiet();
   }
   listen();
  }
@@ -118,10 +123,27 @@ export function sound(context){
   if(!engine)return;
   const dt=clamp(t-last,0,.1),spec=vehicles[id],age=t-ignition;
   last=t;
-  if(gear!==c.gear){
+  if(c.throttle<.98||c.gear!==gear||mute)fullSince=t;
+  const ease=clamp((t-fullSince-4)/3),comfort=10**(-3*ease/20);
+  const shifting=gear!==c.gear;
+  if(shifting){
    if(c.gear<gear)blip=t+.205;
    gear=c.gear;shift=t+.106;
-   burst(t+.07,122,51,.235,.31,.65,true,buses.engine);
+   if(!rig||style==='Eski')burst(t+.07,122,51,.235,.31,.65,true,buses.engine);
+  }
+  if(c.open){
+   const [town,strait,hill,sea]=blend(c);
+   set(city.g.gain,(town+.48*strait)*.081,.68);
+   set(surf.g.gain,(strait+sea)*(.044+.022*Math.sin(t*1.48)),.79);
+   set(rail.g.gain,(c.railNoise||0)*(.13+.049*Math.sin(24*t)),.14);
+   if(strait+sea>.47&&t>birdAt){
+    birdAt=t+6+Math.random()*5;
+    burst(t,810,1470,.18,.022,1,true);burst(t+.168,1470,696,.47,.022,1,true);
+   }
+   if(hill>.5&&t>chirpAt){
+    chirpAt=t+.68+Math.random()*.45;
+    for(let j=0;j<3;j++)burst(t+j*.084,4140,4550,.057,.012,1,true);
+   }
   }
   const flight=clamp((c.floatTime||0)*6);
   const {limit,idle}=profiles[id];
@@ -129,14 +151,23 @@ export function sound(context){
   if(age<1)revs=age<.28?410:revs+950*Math.exp(-5*(age-.28));
   const rpm=revs/limit;
   const lifting=lastLoad>.53&&c.throttle<=.53;
-  if(lifting&&t-lastPop>.45){
+  const live=style!=='Eski'&&driver?.play(spec.name,style,Math.min(revs,c.gear===6?limit*.96:limit),t<shift?0:c.throttle,t<shift?.55:1);
+  if(live&&!active)engine.stop();
+  if(!live&&active)driver.stop();
+  active=!!live;
+  set(output.gain,active&&!mute?comfort*volumes.engine*.01*(c.world===3?.42:1):0,.016);
+  set(shelf.gain,-2*ease-(c.world===3?9:0),.03);
+  if(live&&shifting&&lastLoad>.48)rig.event(true,spec.turbo,true);
+  if(live&&lifting&&t-lastPop>.45){
+   rig.event(false,spec.turbo,revs>2800);lastPop=t;
+  }else if(!live&&lifting&&t-lastPop>.45){
    if(spec.turbo&&boost>.16)sample('air',t+.018,.85*boost,buses.turbo,.012);
    if(revs>4500&&Math.random()<.58){
     const count=1+Math.floor(Math.random()*3);
     let when=t+.046;
     for(let i=0;i<count;i++){
      popIndex=(popIndex+1+Math.floor(Math.random()*2))%3;
-     sample('pop'+popIndex,when,.57/(1+i*.36),buses.engine,.0004);
+     sample('pop'+popIndex,when,.57/(1+i*.36),buses.pop,.0004);
      when+=.098+Math.random()*.074;
     }
    }
@@ -144,15 +175,14 @@ export function sound(context){
   }
   lastLoad=c.throttle;
   boost+=((spec.turbo?c.throttle*clamp((rpm-.14)*2.25):0)-boost)*(1-Math.exp(-dt*(c.throttle>.5?5.5:17)));
-  set(spool.gain,boost*.48,.09);
   const cut=t<shift||revs>limit*.993&&t% .103<.045;
   if(t<blip)revs+=960*Math.sin((blip-t)*Math.PI/.205);
   const load=t<blip?.8:cut?0:c.throttle;
   const level=(age<.42?.035:cut?.38:.56+.89*load+.14*rpm);
-  engine.play(Math.max(idle,revs),load,level,w.pitch);
+  if(!live)engine.play(Math.max(idle,revs),load,level*comfort,w.pitch);
   set(master.gain,mute?0:.72,.02);
   set(water.frequency,c.world===3?510:15500,.12);
-  set(pipe.frequency,1150+rpm*650+w.filter*load*2.8,.035);
+  set(pipe.frequency,(1150+rpm*650+w.filter*load*2.8)*(1-.24*ease),.035);
   if(t>=nextProbe){
    nextProbe=t+.09;
    roof=c.traffic&&c.world===5?Math.abs((2*c.index)%1000-614)<=9:!!track?.[c.index]?.tunnel;
@@ -175,29 +205,49 @@ export function sound(context){
   set(slip.g.gain,(c.trail??c.skid)*.36*w.noise*(1-flight),.075);
   set(slip.f.frequency,850+v*17+Math.sin(t*17)*89);
  }
- const engines=new Map();
- function remote(slot,car,distance,world){
+ const engines=new Map(),near=new Map();
+ function remote(slot,car,distance){
+  if(car)near.set(slot,{slot,car,distance});else near.delete(slot);
+ }
+ function neighbours(c,bots){
   if(!ctx)return;
-  let other=engines.get(slot);
-  const t=ctx.currentTime,index=vehicleIndex(car?.vehicle);
-  if(!car){
-   if(other){other.level.gain.setTargetAtTime(0,t,.02);other.sound?.stop();engines.delete(slot)}
-   return;
+  function add(slot,p){
+   const d=Math.hypot(c.x-p.x,c.y-p.y,c.z-p.z);
+   if(d<145)remote(slot,p,d);
   }
-  if(!other||other.index!==index){
-   other?.sound?.stop();
-   const level=gain(buses.engine);
-   other={index,level,t,distance};
-   engines.set(slot,other);
-   prepare(ctx,index).then(bank=>{
-    if(engines.get(slot)===other)other.sound=voice(ctx,bank,index,filter(level,'lowpass',2400,.68));
-   }).catch(()=>engines.delete(slot));
+  for(const r of bots||c.rivals||c.descentBots||[])add(r,r.badgePose||r);
+  for(const o of c.fleet?.values()||[]){
+   const p=o.b.translation();p.speed=Math.abs(o.v?.speed||0);
+   add(o,p);
   }
-  if(!other.sound)return;
-  const radial=clamp((distance-other.distance)/Math.max(.008,t-other.t),-72,72);
-  other.t=t;other.distance=distance;
-  other.level.gain.setTargetAtTime(car.opacity*(.32+.53*car.throttle)/(1+(distance/14)**2),t,.048);
-  other.sound.play(car.rpm,car.throttle,1,worlds[world].pitch*343/(343+radial));
+  const list=[...near.values()].sort((a,b)=>a.distance-b.distance).slice(0,7);
+  near.clear();
+  const t=ctx.currentTime;
+  for(const [key,o] of engines)if(!list.some(s=>s.slot===key)){
+   o.level.gain.setTargetAtTime(0,t,.02);o.voice?.stop();o.live?.stop();engines.delete(key);
+  }
+  for(const [i,{slot,car,distance:d}] of list.entries()){
+   const id=vehicleIndex(car.vehicle),spec=profiles[id];
+   let o=engines.get(slot);
+   if(o&&o.index!==id){o.voice?.stop();o.live?.stop();engines.delete(slot);o=null}
+   if(!o){
+    const level=gain(buses.engine),f=filter(level,'lowpass',6500,.65);
+    o={index:id,t,d,level,f};engines.set(slot,o);
+    prepare(ctx,id).then(bank=>{if(engines.get(slot)===o)o.voice=voice(ctx,bank,id,f)}).catch(()=>{});
+   }
+   const radial=clamp((d-o.d)/Math.max(.008,t-o.t),-72,72);
+   o.t=t;o.d=d;
+   const pitch=343/(343+radial),v=Math.abs(car.speed||0),throttle=car.throttle??clamp(v/40,.08,.8);
+   const rpm=car.rpm||Math.max(spec.idle,v/(spec.gears.find(g=>g>v)||spec.gears.at(-1))*spec.limit);
+   o.f.frequency.setTargetAtTime(650+7100/(1+(d/20)**2),t,.05);
+   o.level.gain.setTargetAtTime((car.opacity??1)*(.18+.35*throttle)/(1+(d/24)**2),t,.048);
+   if(i<2&&rig&&style!=='Eski'){
+    o.live??=rig.channel(o.f,2);
+    if(o.live.play(vehicles[id].name,style,rpm*pitch,throttle,1)){o.voice?.stop();continue}
+   }
+   o.live?.stop();
+   o.voice?.play(rpm,throttle,1,worlds[c.world].pitch*pitch);
+  }
  }
  function traffic(event){
   if(!ctx)return;
@@ -252,5 +302,19 @@ export function sound(context){
    level.gain.setTargetAtTime(car ? .105/(1+(car.d/42)**2) : 0,t,.07);
   }
  }
- return {start,select,preview,ignite,volume,volumes,play,remote,traffic,sirens};
+ function audition(key){
+  if(!ctx||!samples)return;
+  const t=ctx.currentTime;
+  if(rig&&style!=='Eski'&&['pop','turbo'].includes(key))return rig.event(false,key==='turbo'&&vehicles[id].turbo,key==='pop');
+  if(key==='pop')sample('pop0',t,2,buses.pop,.0004);
+  if(key==='turbo'&&samples.air)sample('air',t,.9,buses.turbo,.012);
+  else if(key==='siren')traffic({type:'dispatch',level:1});
+  else if(key==='environment')traffic({type:'pass',horn:true});
+  else if(['road','slip','rain','turbo'].includes(key)){
+   const [a,b,q]=({road:[310,700,.75],slip:[1540,930,5],rain:[3300,2750,.54],turbo:[2200,1300,.9]})[key];
+   burst(t,a,b,.68,.9,q,false,buses[key]);
+  }
+ }
+ function quiet(){cancelAnimationFrame(previewFrame);if(ctx)for(const n of [master,output])n.gain.setTargetAtTime(0,ctx.currentTime,.014)}
+ return {neighbours,audition,character,quiet,start,select,preview,ignite,volume,volumes,play,remote,traffic,sirens};
 }

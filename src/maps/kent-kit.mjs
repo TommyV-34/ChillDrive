@@ -1,5 +1,5 @@
-import {pose,half,pavement,junction} from './routes.mjs?v=2386f2d4c934';
-import {rand} from './scenery.mjs?v=2386f2d4c934';
+import {pose,half,pavement,junction} from './routes.mjs?v=7b3f56962545';
+import {rand} from './scenery.mjs?v=7b3f56962545';
 const pi=Math.PI;
 export function streets(kit,r){
  const {frame,out}=kit,st=out.bulvar;

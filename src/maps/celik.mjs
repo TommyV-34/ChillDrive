@@ -1,6 +1,6 @@
-import {roads} from './routes.mjs?v=2386f2d4c934';
-import {streets} from './kent-kit.mjs?v=2386f2d4c934';
-import {steel,ivory,amber,wood} from './scenery.mjs?v=2386f2d4c934';
+import {roads} from './routes.mjs?v=7b3f56962545';
+import {streets} from './kent-kit.mjs?v=7b3f56962545';
+import {steel,ivory,amber,wood} from './scenery.mjs?v=7b3f56962545';
 const red=0xb73e24,blue=0x285068;
 export function stack(f,x,z,n=2){
  const palette=[blue,red,0x3c7971,amber,0x862d24];
@@ -93,6 +93,7 @@ export function celik(kit){
     if(id%3===1)reservoir(f,h);
     if(id%3===0)for(const x of [-6,0,6]){
      const len=16+(id%5)*3+(x+6)/2;
+     (kit.out.stacks??=[]).push(f.pt(x,h+len,-12));
      f.post(0x913f2b,x,h+len/2,-12,1.58,len).far=true;
      for(let j=0;j<4;j++)f.post(j%2?ivory:red,x,h+len-1.4*j,-12,1.64,1.42).far=true;
     }

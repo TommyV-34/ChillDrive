@@ -1,13 +1,13 @@
-import {vehicleIndex,vehicles} from './engines.mjs?v=2386f2d4c934';
-import {raycast} from './maps/stunt.mjs?v=2386f2d4c934';
+import {allowed,label as makeLabel,place} from './labels.mjs?v=7b3f56962545';
+import {vehicleIndex,vehicles} from './engines.mjs?v=7b3f56962545';
+import {raycast} from './maps/stunt.mjs?v=7b3f56962545';
 import {Vector3} from 'three';
-import {loadCar} from './model.mjs?v=2386f2d4c934';
-import {tyres} from './fx.mjs?v=2386f2d4c934';
-import {worlds,clamp} from './drive.mjs?v=2386f2d4c934';
+import {loadCar} from './model.mjs?v=7b3f56962545';
+import {tyres} from './fx.mjs?v=7b3f56962545';
+import {worlds,clamp} from './drive.mjs?v=7b3f56962545';
 
 export function peerView(scene,slot,audio){
- const label=document.createElement('div'),name=document.createElement('strong'),realm=document.createElement('small');
- label.className='carLabel';label.hidden=true;label.append(name,realm);document.body.append(label);
+ const label=makeLabel(),realm=document.createElement('small');label.append(realm);
  const arrow=document.createElement('span');
  arrow.className='waypoint';arrow.hidden=true;
  const glyph=document.createElement('b'),caption=document.createElement('span');
@@ -41,7 +41,7 @@ export function peerView(scene,slot,audio){
    const x=.5+Math.cos(a)*(.397-r),y=.5+Math.sin(a)*(.39-r);
    arrow.hidden=false;arrow.style.left=x*100+'%';arrow.style.top=y*100+'%';
    arrow.style.opacity=p.opacity;glyph.style.transform='rotate('+a+'rad)';glyph.style.color=p.color;
-   caption.textContent=p.name+' · '+Math.round(d)+' m';
+   caption.textContent=(allowed(true)?p.name+' · ':'')+Math.round(d)+' m';
   }else arrow.hidden=true;
   fx.draw(c,dt);
   if(d>180||p.opacity<=0){
@@ -50,14 +50,14 @@ export function peerView(scene,slot,audio){
   }
   if(resetId!==p.resetId||pose&&Math.hypot(p.x-pose.x,p.z-pose.z)>12)fx.clear();
   pose=p;resetId=p.resetId;
-  if(color!==p.color){color=p.color;model.color(color);label.style.borderColor=color}
+  if(color!==p.color){color=p.color;model.color(color)}
   ray.subVectors(c,cam.position);ray.y+=.72;
   toPeer.copy(point).sub(cam.position);toPeer.y+=.72;
   const along=clamp(toPeer.dot(ray)/ray.lengthSq());
   const gap=toPeer.addScaledVector(ray,-along).length();
   if(gap<2.5)p.opacity*=.25+.75*clamp((gap-1.4)/1.1);
   if(p.ghost>0)p.opacity*=.48;
-  p.park=c.park;
+  p.park=c.park;p.open=c.open;p.rain=c.rain;
   p.wheels=wheels;p.grounded=p.fall?0:4;
   if(c.park){
    const hit=raycast(c,new Vector3(p.x,p.y+.49,p.z),new Vector3(0,-1,0).applyQuaternion(p.q),.69);
@@ -69,15 +69,11 @@ export function peerView(scene,slot,audio){
    w.contact.set(w.x,c.park?-.49:0,w.z).applyQuaternion(p.q).add(point);
   }
   fx.tick(p,dt);audio.remote(slot,p,d,c.world);
-  point.y+=1.79;point.project(cam);
-  label.hidden=point.z>1||point.z<0||Math.abs(point.x)>1||d>90||d<2;
-  if(!label.hidden){
-   if(name.textContent!==p.name)name.textContent=p.name;
+  if(allowed(true)&&d>=2){
    const title=worlds[p.world].name;
    if(realm.textContent!==title)realm.textContent=title;
-   label.style.opacity=p.opacity*clamp((90-d)/57);
-   label.style.transform='translate('+((1+point.x)*innerWidth*.5)+'px,'+((1-point.y)*innerHeight*.5)+'px) translate(-50%,-100%)';
-  }
+   place(label,p,cam,d,p.name,p.color,p.opacity);
+  }else label.hidden=true;
  }
  function style(world,n){
   if(!pose)return;

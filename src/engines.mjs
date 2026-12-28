@@ -1,5 +1,5 @@
-import {profiles} from './profiles.mjs?v=2386f2d4c934';
-import {clips} from './recordings.mjs?v=2386f2d4c934';
+import {profiles} from './profiles.mjs?v=7b3f56962545';
+import {clips} from './recordings.mjs?v=7b3f56962545';
 
 export const vehicles=[
  {name:'KIYI',label:'Atmosferik V6',url:'./assets/kiyi.glb'},

@@ -1,9 +1,9 @@
-import {customize} from './custom-car.mjs?v=2386f2d4c934';
-import {damage,carDent} from './damage.mjs?v=2386f2d4c934';
-import {track,grade} from './track.mjs?v=2386f2d4c934';
-import {reflective} from './surfaces.mjs?v=2386f2d4c934';
+import {customize} from './custom-car.mjs?v=7b3f56962545';
+import {damage,carDent} from './damage.mjs?v=7b3f56962545';
+import {track,grade} from './track.mjs?v=7b3f56962545';
+import {reflective} from './surfaces.mjs?v=7b3f56962545';
 import * as T from 'three';
-import {download} from './transfers.mjs?v=2386f2d4c934';
+import {download} from './transfers.mjs?v=7b3f56962545';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
 function texture(w,h,draw){
  const c=document.createElement('canvas');c.width=w;c.height=h;
@@ -171,8 +171,22 @@ export async function loadCar(scene,url,slot=0){
    w.quaternion.premultiply(body.quaternion);
   });
   if(c.motion){
-   body.rotateX(c.motion.pitch);body.rotateZ(c.motion.roll);
-   body.position.y+=c.motion.lift;
+   // Apply the residual movement only to the shell, after placing the tyres.
+   let {pitch,roll,lift,dr}=c.motion;
+   if(c.vehicle===3&&Math.abs(c.speed)<1.5&&c.throttle<.2){
+    const phase=performance.now()*.071;
+    const idle=(1-Math.abs(c.speed)/1.5)*(1-5*c.throttle);
+    roll+=idle*(.0027*Math.sin(phase)+.0014*Math.sin(phase*.68));
+    lift+=idle*.0022*Math.sin(phase*1.32);
+   }else if(c.vehicle===2){
+    // Shorten the return stroke without advancing the physical suspension.
+    roll*=.82;
+    if(roll*dr<0)roll=Math.sign(roll)*Math.max(0,Math.abs(roll)-.043*Math.abs(dr));
+   }else if(c.vehicle===1){
+    lift-=.035*T.MathUtils.smoothstep(c.speed,33,66);
+   }
+   body.rotateX(pitch);body.rotateZ(roll);
+   body.position.y+=lift;
   }
   const a=c.park?{x:c.x,y:c.y,z:c.z,dx:0,dz:0}:track[c.index];
   const normal=new T.Vector3(a.dx*grade,1,a.dz*grade).normalize().applyAxisAngle(new T.Vector3(0,1,0),c.yaw);

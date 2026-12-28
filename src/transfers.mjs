@@ -14,6 +14,7 @@ export async function download(paths,title){
  function show(){
   const counted=known&&headers===paths.length&&total>0;
   if(counted)meter.value=received/total;
+  if(globalThis.ui&&ui.durum()==='yukle')ui.yukleme(counted?meter.value:0,title);
   label.textContent=title+' · '+(received/1e6).toFixed(1).replace('.',',')+' MB'+
     (counted?' · %'+Math.min(100,Math.floor(received*100/total)):'');
  }

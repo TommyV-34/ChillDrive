@@ -1,0 +1,73 @@
+#finish,#slideFinish{width:min(640px,94vw);color:white}
+#finish footer{display:flex;flex-wrap:wrap;gap:4px}
+.resultRows div,#standings div{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #ffffff28;font-variant-numeric:tabular-nums}
+.resultRows .mine{color:#79eed7}
+#esc [disabled]{opacity:.62}
+.raceRank,.raceCall{position:fixed;pointer-events:none;background:#0b1625de;color:#f6fbff;font:650 14px 'Overpass Variable',sans-serif;border-radius:7px;padding:12px 16px}
+.raceRank{right:1%;top:max(8%,58px);width:clamp(246px,22vw,330px);transform:none;max-height:none;overflow:visible;backdrop-filter:none;font-size:clamp(11px,1.3vh,15px);z-index:3}
+.raceRank div{display:flex;justify-content:space-between;gap:2em;padding:.26em}
+.raceRank b{color:#94a8bc}.raceRank .me,.raceRank .me b{color:#ffc742}
+.raceCall{top:19%;left:50%;transform:translateX(-50%);font-size:21px}
+#entry,#finish,#slideFinish{max-height:88vh;overflow:auto}
+#countdown:where([data-phase="1"],[data-phase="2"],[data-phase="3"]):not([hidden])::before{display:block;content:'●  ●  ●';color:#ff4c34;font:800 33px sans-serif;text-align:center;letter-spacing:.18em}
+#countdown[data-phase="2"]:not([hidden])::before{content:'●  ●  ○'}
+#countdown[data-phase="3"]:not([hidden])::before{content:'●  ○  ○'}
+#split{left:26%;bottom:4%}#split strong{font-size:32px}
+#ui{z-index:4;pointer-events:none}
+#ui .ekran,#ui #sor,#ui #backUI{pointer-events:auto}
+#ui #sahne.live{background:transparent}
+#ui #sahne.live.duraklat{background:#080c1390}
+body.paused :is(#social,#racing,#contest,.carLabel,.waypoint){visibility:hidden}
+#ui #hud{background:none}
+#ui #garaj .sol{gap:calc(var(--u)*.64);max-height:72vh;overflow:auto;padding:3px}
+#editor,#parts,#tones,.editRow{display:grid;gap:calc(var(--u)*.48)}
+#parts{grid-template-columns:repeat(2,1fr)}
+#tones,.editRow{grid-template-columns:repeat(4,1fr)}
+#editor label{display:grid;gap:.16em;font-size:calc(var(--u)*.95)}
+#editor select,#editor input,#editor button,#ui .courseOptions select{font:inherit;border:1px solid #ffffff40;background:#192731;color:white;padding:.33em;border-radius:4px;min-width:0;width:100%;margin:0}
+#editor button{font-size:calc(var(--u)*.84);text-align:center;background:#0b6b46}
+#editor input[type=color]{height:calc(var(--u)*2.2);padding:2px}
+#backUI{position:absolute;right:5%;bottom:4%;font-weight:700!important;color:#f7b718!important}
+#ui:has(:is(#ana,#hud,#yukle):not([hidden])) #backUI{display:none}
+#version{position:absolute;right:5%;bottom:4%;opacity:.75}
+#ui[data-mode="Kapalı"] #hud,#ui[data-mode="Yalnız hız"] #hud>:not(#kadran){visibility:hidden}
+#social{top:auto;left:auto;bottom:1.2%;right:21%}
+#social small,#dispatch:not(.caught) #heat,#dispatch:not(.caught) #dispatchTitle{display:none}
+#ui .courseOptions label{display:grid}
+#ui .courseOptions select{font-size:.88em}
+:is(#racing,#contest) :is(button,aside,h1,small,label,select),#racing,#contest{font-family:'Overpass Variable',sans-serif}
+:is(#racing,#contest) aside{background:#10151ef5;border:2px solid #f3f7f1;border-radius:8px}
+#racing #goRace,#racing #again,#contest #runSlide,#contest #slideAgain{background:#0b6b46;color:#fff}
+#contest small,#contest .me,#racing small,#runInfo b{color:#f7b718}
+#loading:not(:first-child){background:#10151e}
+body:has(#yukle:not([hidden])) #loading{display:none}
+body:has(#yukle:not([hidden])) #ui{background:#10151eca}
+#ui .ekran input{margin:0}
+#ui .plaka{width:max-content}
+#ui .plaka input{width:12em}
+#ui .kod input{padding:0}
+#ui #hud #dispatch{pointer-events:none}
+#ui #hud #bolgeLevha{pointer-events:none}
+#ui #pauseUI{position:absolute;pointer-events:auto;right:2.8%;top:4%;padding:.4em .8em;background:#10151ec7;border:1px solid #ffffff90}
+#ui #editor #parts label{display:flex;align-items:center;justify-content:space-between}
+#ui #parts select{width:55%;padding:.19em}
+#ui #editor input[type=color]{height:calc(var(--u)*1.55)}
+#ui #editor{gap:calc(var(--u)*.35)}
+#ui #garaj .sol{gap:calc(var(--u)*.42)}
+#ui #pauseUI{right:1%;top:1%;font-size:calc(var(--u)*1.05)}
+#ui #airScore{top:8%}
+#ui #oda{max-width:70vw}
+body:has(#yukle:not([hidden])) #loading.failed{display:grid}
+#ui .passSetup:not([hidden]){grid-template-columns:1.5fr 1fr}
+#ui .passSetup label[hidden]{display:none}
+#ui .passHud,#ui .passFinish,#ui .passGo{position:absolute;background:linear-gradient(125deg,#101c2ef7,#0c1723cc);border-left:3px solid #ffbf54;color:#f5f9ff;font-size:clamp(13px,1.05vw,21px);letter-spacing:.02em;line-height:1.5;padding:1em 1.35em;white-space:pre-line;font-variant-numeric:tabular-nums}
+#ui .passHud{left:2%;top:14%;transform:none;max-width:32vw;width:auto;height:auto;border-radius:0 9px 9px 0}
+#ui .passHud strong{display:block;font-size:1.35em}
+#ui .passRank:not(:empty){border-top:1px solid #ffffff42;margin-top:.6em;padding-top:.6em}
+#ui .passGo,#ui .passFinish{left:50%;transform:translateX(-50%);pointer-events:auto;top:15%;border-radius:8px}
+#ui .passGo{font-size:1.3em}
+#ui .passFinish{background:#101927f2;top:50%;transform:translate(-50%,-50%);min-width:min(28em,85vw);max-height:84vh;overflow:auto}
+#ui .passFinish button{background:#ffbf54;color:#182333;border-radius:6px;display:block;margin-top:1em;padding:.6em 1em}
+#ui .passFinish small,#ui .passHud small{color:#ffc567;font-weight:800}
+#ui .passTable:has(span){display:grid;grid-template-columns:1fr auto auto;gap:.35em 1em;font-size:.93em;margin-bottom:1em}
+#ui[data-mode] #hud .passFinish,#ui[data-mode] #hud .passGo{visibility:visible}

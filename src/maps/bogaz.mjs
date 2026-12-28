@@ -1,7 +1,7 @@
-import {roads,pose,half,project} from './routes.mjs?v=2386f2d4c934';
-import {town,flower,sea,brick} from './district-kit.mjs?v=2386f2d4c934';
-import {rand,wood,glass,amber,ivory,steel} from './scenery.mjs?v=2386f2d4c934';
-import {zone} from './regions.mjs?v=2386f2d4c934';
+import {roads,pose,half,project} from './routes.mjs?v=7b3f56962545';
+import {town,flower,sea,brick} from './district-kit.mjs?v=7b3f56962545';
+import {rand,wood,glass,amber,ivory,steel} from './scenery.mjs?v=7b3f56962545';
+import {zone} from './regions.mjs?v=7b3f56962545';
 export function bogaz(kit,ground){
  const {site,frame,out}=kit,{house,plant,cut}=town(kit,1,ground);
  const {halka,avrupa,anadolu,cinar,yokus,kule}=roads;

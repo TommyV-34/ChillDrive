@@ -1,8 +1,9 @@
 import R from '../../vendor/rapier/rapier.mjs';
 import {Vector3} from 'three';
-import {classic,list,roads,startPose,pose,nearestRoad,half,rail,project} from './routes.mjs?v=2386f2d4c934';
-import {updateCars,beginFlow} from '../city-flow.mjs?v=2386f2d4c934';
-export {cityCars} from '../city-flow.mjs?v=2386f2d4c934';
+import {classic,list,roads,startPose,pose,nearestRoad,half,rail,project} from './routes.mjs?v=7b3f56962545';
+import {inlet} from './cove.mjs?v=7b3f56962545';
+import {updateCars,beginFlow} from '../city-flow.mjs?v=7b3f56962545';
+export {cityCars} from '../city-flow.mjs?v=7b3f56962545';
 
 export const tiles=new Map(),guards=[],tileKey=(x,z)=>Math.floor(x/400)*100+Math.floor(z/400);
 export let xyz,faces,tags;
@@ -38,6 +39,7 @@ export function loadAtlas(buffer){
  const [n,m]=new Uint32Array(buffer,0,2);
  xyz=new Float32Array(buffer,8,n);faces=new Uint32Array(buffer,8+n*4,m);
  tags=new Uint8Array(buffer,8+(n+m)*4);
+ if(!classic)inlet(xyz,faces,tags);
  for(let i=0;i<m;i+=3){
   const a=faces[i]*3,b=faces[i+1]*3,c=faces[i+2]*3;
   for(let u=Math.floor(Math.min(xyz[a],xyz[b],xyz[c])/16);u<=Math.floor(Math.max(xyz[a],xyz[b],xyz[c])/16);u++){
@@ -49,13 +51,17 @@ export function loadAtlas(buffer){
   }
   tile((xyz[a]+xyz[b]+xyz[c])/3,(xyz[a+2]+xyz[b+2]+xyz[c+2])/3).tris.push(i);
  }
+ const tails=new Map();
  for(const r of classic?[roads.halka,roads.dag]:list)for(let s=0;s<r.length-4;s+=4){
   if(!rail(r,s+2))continue;
   for(const side of (r.loop?[-1,0,1]:r===roads.bulvar?[0]:[-1,1])){
    if(classic&&side===0&&s>=1244&&s<1284)continue;
-   const d=half(r,s)*side;
-   const a=pose(r,s,d),b=pose(r,s+4,d);
-   const bar={a,b,median:side===0};
+   const key=r.name+':'+side,last=tails.get(key);
+   const a=pose(r,s,half(r,s)*side),b=pose(r,s+4,half(r,s+4)*side);
+   const start=!last||last.s+4!==s;
+   const bar={a,b,median:side===0,start,end:true,s};
+   if(!start)last.end=false;
+   tails.set(key,bar);
    guards.push(bar);tile(a.x,a.z).rails.push(bar);
   }
  }
@@ -71,10 +77,21 @@ function mesh(t){
   }
   indices.push(remap.get(k));
  }
- for(const {a,b} of t.rails){
-  const i=local.length/3;
-  for(const p of [a,b])local.push(p.x,p.y-.15,p.z,p.x,p.y+.89,p.z);
-  indices.push(i,i+1,i+2,i+1,i+3,i+2);
+ // Closed prisms with outward faces. A single sheet is one-sided once
+ // FIX_INTERNAL_EDGES orients the mesh.
+ for(const bar of t.rails){
+  const {a,b,median}=bar;
+  const i=local.length/3,w=median?.34:.16;
+  for(const p of [a,b]){
+   const nx=Math.cos(p.heading)*w,nz=Math.sin(p.heading)*w;
+   for(const k of [-1,1])for(const h of [-.35,1.05])local.push(p.x+nx*k,p.y+h,p.z+nz*k);
+  }
+  // 0 left low, 1 left high, 2 right low, 3 right high, +4 at b
+  indices.push(i,i+1,i+4, i+1,i+5,i+4);
+  indices.push(i+2,i+6,i+3, i+3,i+6,i+7);
+  indices.push(i+1,i+3,i+5, i+3,i+7,i+5);
+  if(bar.start)indices.push(i,i+2,i+1,i+1,i+2,i+3);
+  if(bar.end)indices.push(i+4,i+5,i+6,i+5,i+7,i+6);
  }
  return t.shape=R.ColliderDesc.trimesh(Float32Array.from(local),Uint32Array.from(indices),R.TriMeshFlags.FIX_INTERNAL_EDGES).setFriction(.35);
 }

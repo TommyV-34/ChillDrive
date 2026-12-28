@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {count,portal,highway} from './track.mjs?v=2386f2d4c934';
-import {scenery,skies} from './scenery.mjs?v=2386f2d4c934';
-import {shore,town} from './coast.mjs?v=2386f2d4c934';
-import {clamp} from './drive.mjs?v=2386f2d4c934';
+import {count,portal,highway} from './track.mjs?v=7b3f56962545';
+import {scenery,skies} from './scenery.mjs?v=7b3f56962545';
+import {shore,town} from './coast.mjs?v=7b3f56962545';
+import {clamp} from './drive.mjs?v=7b3f56962545';
 const vertexShader=`
 varying vec3 w;
 void main(){

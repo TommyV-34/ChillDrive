@@ -1,10 +1,11 @@
-import {hoshi} from './hoshi.mjs?v=2386f2d4c934';
-import {coast} from './kiyi.mjs?v=2386f2d4c934';
-import {redCity} from './kizil.mjs?v=2386f2d4c934';
-import {bogaz} from './bogaz.mjs?v=2386f2d4c934';
-import {zone,regions,blend,neighbourhood} from './regions.mjs?v=2386f2d4c934';
-import {list,pose,roads,junction,half} from './routes.mjs?v=2386f2d4c934';
-import {scenery,steel,ivory,rand} from './scenery.mjs?v=2386f2d4c934';
+import {hoshi} from './hoshi.mjs?v=7b3f56962545';
+import {inCove,village} from './cove.mjs?v=7b3f56962545';
+import {coast} from './kiyi.mjs?v=7b3f56962545';
+import {redCity} from './kizil.mjs?v=7b3f56962545';
+import {bogaz} from './bogaz.mjs?v=7b3f56962545';
+import {zone,regions,blend,neighbourhood} from './regions.mjs?v=7b3f56962545';
+import {list,pose,roads,junction,half} from './routes.mjs?v=7b3f56962545';
+import {scenery,steel,ivory,rand} from './scenery.mjs?v=7b3f56962545';
 export function waterfront(ground){
  const kit=scenery(ground),{out,frame,site}=kit;
  const ring=roads.halka;
@@ -35,6 +36,7 @@ export function waterfront(ground){
  }
  for(const r of list){
   for(let s=43;s<r.length-18;s+=31){
+   if(inCove(r,s))continue;
    if(r===roads.bulvar||r===roads.sanayi||r===roads.cadde8||r===roads.cadde5&&s<1029)continue;
    const p=pose(r,s),id=zone(p),d=s%2?1:-1,w=half(r,s);
    if((r.loop&&p.x>1560&&p.x<2130)||r===roads.ekspres)continue;
@@ -49,11 +51,13 @@ export function waterfront(ground){
    }
    const weights=blend(p);let index=0,k=rand(s*3);
    while(index<3&&k>weights[index])k-=weights[index++];
+   if(id===3)continue;
    const garden=site(r,s,d*(w+9+rand(s)*9));
    garden?.tree(s,6+rand(s+22)*8,regions[index].trees[s%4],.72+rand(s)*.53);
   }
   if(!r.loop)for(const dir of [1,-1]){
    const s=dir>0?58:r.length-58,p=pose(r,s),reg=regions[zone(p)];
+   if(inCove(r,s))continue;
    const f=site(r,s,dir*(r.width/2+3.4),4.55,.3,true);
    if(!f)continue;
    f.post(reg.pole,0,1,0,.12,3.9);f.hull(.25,3.9,.25);
@@ -64,5 +68,6 @@ export function waterfront(ground){
  hoshi(kit,ground);
  coast(kit,ground);
  redCity(kit,ground);
+ village(kit,ground);
  return out;
 }

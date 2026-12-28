@@ -1,15 +1,16 @@
-import {damage,dents,mark} from './damage.mjs?v=2386f2d4c934';
+import {damage,dents,mark} from './damage.mjs?v=7b3f56962545';
 import * as T from 'three';
-import {visibleCars,sizes} from './traffic.mjs?v=2386f2d4c934';
-import {roadPose,grade} from './track.mjs?v=2386f2d4c934';
+import {visibleCars,sizes} from './traffic.mjs?v=7b3f56962545';
+import {roadPose,grade} from './track.mjs?v=7b3f56962545';
 
-import {body,palette} from './traffic-body.mjs?v=2386f2d4c934';
+import {mint,variant} from './mint.mjs?v=7b3f56962545';
+import {palette} from './traffic-body.mjs?v=7b3f56962545';
 const box=new T.BoxGeometry();
 const sphere=new T.SphereGeometry(.5,16,9),fin=new T.ConeGeometry(.5,1,4).rotateZ(Math.PI/2);
 // Combine each silhouette into one static mesh, then instance it for every lane.
 function shape(kind,style,lod){
  if(style!==3){
-  const g=body(kind,lod),{mask,color,position}=g.attributes;
+  const g=mint(kind,lod===true?false:lod),{mask,color,position}=g.attributes;
   const light=[],paint=[];
   for(let i=0;i<mask.count;i++){
    let glow=mask.getY(i);
@@ -67,7 +68,7 @@ export function vehicles(scene){
  const shadows=new T.InstancedMesh(box,new T.MeshBasicMaterial({color:0x171527,transparent:true,opacity:.48,depthWrite:false}),96);
  scene.add(signals,shadows);signals.frustumCulled=shadows.frustumCulled=false;
  function mesh(kind,style,lod){
-  const id=kind+style+lod;
+  const id=kind+":"+style+lod;
   if(!pool.has(id)){
    const m=new T.InstancedMesh(shape(kind,style,lod),material,96);m.count=0;m.frustumCulled=false;
    m.geometry.setAttribute('braking',new T.InstancedBufferAttribute(new Float32Array(96),1));
@@ -80,7 +81,7 @@ export function vehicles(scene){
   for(const m of pool.values())m.count=0;
   for(const v of visibleCars(c)){
    const style=world<2?0:world,d=Math.abs(v.delta);
-   const type=v.kind==='car'&&style!==3?['suv','hatch','car'][v.rand%3]:v.kind;
+   const type=style===3?v.kind:variant(v);
    const m=mesh(type,style,style===3?false:d<62?true:d<188?false:'far');
    m.geometry.attributes.braking.setX(m.count,v.braking?1:0);
    if(!m.count)m.geometry.attributes.braking.needsUpdate=true;
