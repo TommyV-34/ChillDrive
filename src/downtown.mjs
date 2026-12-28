@@ -1,4 +1,4 @@
-import {display,shopTypes,keepRight} from './shop-art.mjs?v=cc18e6ea4e0c';
+import {display,shopTypes,keepRight} from './shop-art.mjs?v=2386f2d4c934';
 import * as T from 'three';
 
 const shops=['KÖMÜR','KETEN','SAYFA','MAKAS','GÜN','DÖNENCE','MİRA','KAVİS','HARF','ÇINAR','MEYVE','BULVAR','MERCAN','İPEK','ROMAN','USTA','KORU','KADRAN','B  14   •   MERKEZ'];
@@ -72,7 +72,7 @@ function artwork(id){
  }
  return canvas;
 }
-import {download,pictures} from './transfers.mjs?v=cc18e6ea4e0c';
+import {download,pictures} from './transfers.mjs?v=2386f2d4c934';
 async function load(){
  const base='./assets/city/';
  const [manifest,mesh]=await download(['json','bin'].map(ext=>base+'downtown.'+ext),'Şehir indiriliyor');

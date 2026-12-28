@@ -1,9 +1,9 @@
-import {vehicleIndex,vehicles} from './engines.mjs?v=cc18e6ea4e0c';
-import {raycast} from './maps/stunt.mjs?v=cc18e6ea4e0c';
+import {vehicleIndex,vehicles} from './engines.mjs?v=2386f2d4c934';
+import {raycast} from './maps/stunt.mjs?v=2386f2d4c934';
 import {Vector3} from 'three';
-import {loadCar} from './model.mjs?v=cc18e6ea4e0c';
-import {tyres} from './fx.mjs?v=cc18e6ea4e0c';
-import {worlds,clamp} from './drive.mjs?v=cc18e6ea4e0c';
+import {loadCar} from './model.mjs?v=2386f2d4c934';
+import {tyres} from './fx.mjs?v=2386f2d4c934';
+import {worlds,clamp} from './drive.mjs?v=2386f2d4c934';
 
 export function peerView(scene,slot,audio){
  const label=document.createElement('div'),name=document.createElement('strong'),realm=document.createElement('small');

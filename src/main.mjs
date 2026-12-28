@@ -1,21 +1,21 @@
 import * as T from 'three';
-import {drive,createCar,step,changeWorld,reset,damp} from './drive.mjs?v=cc18e6ea4e0c';
-import {createSettings,rows} from './settings.mjs?v=cc18e6ea4e0c';
-import {output} from './render.mjs?v=cc18e6ea4e0c';
-import {selectMap} from './track.mjs?v=cc18e6ea4e0c';
-import {expressway} from './highway.mjs?v=cc18e6ea4e0c';
-import {mountain} from './land.mjs?v=cc18e6ea4e0c';
-import {atmosphere} from './atmosphere.mjs?v=cc18e6ea4e0c';
-import {loadCar} from './model.mjs?v=cc18e6ea4e0c';
-import {tyres} from './fx.mjs?v=cc18e6ea4e0c';
-import {session} from './session.mjs?v=cc18e6ea4e0c';
-import {garage} from './garage.mjs?v=cc18e6ea4e0c';
-import {governor,benchmark} from './quality.mjs?v=cc18e6ea4e0c';
-import {feedback,courseCamera} from './feel.mjs?v=cc18e6ea4e0c';
-import {download} from './transfers.mjs?v=cc18e6ea4e0c';
-import {vehicles,vehicleIndex} from './engines.mjs?v=cc18e6ea4e0c';
-import {scoreHUD} from './score.mjs?v=cc18e6ea4e0c';
-import {sound} from './audio.mjs?v=cc18e6ea4e0c';
+import {drive,createCar,step,changeWorld,reset,damp} from './drive.mjs?v=2386f2d4c934';
+import {createSettings,rows} from './settings.mjs?v=2386f2d4c934';
+import {output} from './render.mjs?v=2386f2d4c934';
+import {selectMap} from './track.mjs?v=2386f2d4c934';
+import {expressway} from './highway.mjs?v=2386f2d4c934';
+import {mountain} from './land.mjs?v=2386f2d4c934';
+import {atmosphere} from './atmosphere.mjs?v=2386f2d4c934';
+import {loadCar} from './model.mjs?v=2386f2d4c934';
+import {tyres} from './fx.mjs?v=2386f2d4c934';
+import {session} from './session.mjs?v=2386f2d4c934';
+import {garage} from './garage.mjs?v=2386f2d4c934';
+import {governor,benchmark} from './quality.mjs?v=2386f2d4c934';
+import {feedback,courseCamera} from './feel.mjs?v=2386f2d4c934';
+import {download} from './transfers.mjs?v=2386f2d4c934';
+import {vehicles,vehicleIndex} from './engines.mjs?v=2386f2d4c934';
+import {scoreHUD} from './score.mjs?v=2386f2d4c934';
+import {sound} from './audio.mjs?v=2386f2d4c934';
 
 const $=id=>document.getElementById(id);
 function setupPanel(c,settings,audio,storage){
@@ -70,32 +70,32 @@ async function start(){
  const model=models[profile.vehicle];
  selectMap(profile.map);
  const wait=document.createElement('div');wait.id='loading';wait.textContent='Sahne hazırlanıyor…';document.body.append(wait);
- const atlas=profile.map==='open'?await import('./maps/atlas.mjs?v=cc18e6ea4e0c'):null;
+ const atlas=profile.map==='open'?await import('./maps/atlas.mjs?v=2386f2d4c934'):null;
  if(atlas){
   wait.textContent='Açık Dünya hazırlanıyor…';
-  const path=(await import('./maps/routes.mjs?v=cc18e6ea4e0c')).classic?'./assets/atlas.bin':'./assets/strait.bin';
+  const path=(await import('./maps/routes.mjs?v=2386f2d4c934')).classic?'./assets/atlas.bin':'./assets/strait.bin';
   const [map]=await download([path],'Harita indiriliyor');
   atlas.loadAtlas(await map.arrayBuffer());
   $('tips').querySelectorAll('div')[2].remove();$('panel').querySelector('p').remove();
  }
- const radar=atlas?(await import('./minimap.mjs?v=cc18e6ea4e0c')).mapHUD():null;
+ const radar=atlas?(await import('./minimap.mjs?v=2386f2d4c934')).mapHUD():null;
  const slideMap=profile.map==='slides';
  const c=createCar(slideMap,profile.vehicle),classic=c.traffic||atlas?new T.Group():scene;
  c.rain=profile.rain;
  if(slideMap){c.drift=true;c.mode=1}
- const shower=c.rain?(await import('./rain.mjs?v=cc18e6ea4e0c')).rain(scene,cam):null;
+ const shower=c.rain?(await import('./rain.mjs?v=2386f2d4c934')).rain(scene,cam):null;
  let storage;
  try{storage=window.localStorage}catch{}
  const settings=createSettings(storage),display=setupPanel(c,settings,audio,storage);
  let options=settings.blend(c.mode);
  if(c.traffic){classic.userData.alternateLightRig=true;scene.add(classic)}
- const stadium=c.park&&!c.open?(await import('./stadium.mjs?v=cc18e6ea4e0c')).stadium(scene,c,cam):null;
+ const stadium=c.park&&!c.open?(await import('./stadium.mjs?v=2386f2d4c934')).stadium(scene,c,cam):null;
  const light=c.park||slideMap?null:atmosphere(classic),land=c.park||slideMap?null:c.traffic?expressway(classic,c.rain):mountain(scene,c.rain);
  let gold;
  if(c.traffic||atlas){
   const loading=$('loading')||document.createElement('div');loading.id='loading';loading.textContent='Altın Saat hazırlanıyor…';
   document.body.append(loading);
-  const {goldenHour}=await import('./golden.mjs?v=cc18e6ea4e0c');
+  const {goldenHour}=await import('./golden.mjs?v=2386f2d4c934');
   gold=await goldenHour(scene,cam,draw.renderer,!!atlas,c.rain);
   c.world=5;
   $('tips').querySelectorAll('kbd').forEach(key=>{if(key.textContent==='1–5')key.textContent='1–6'});
@@ -108,13 +108,13 @@ async function start(){
  const quality=governor(q=>{c.detail=q.detail;c.shadowRange=q.shadow;draw.quality(q);gold?.quality(q)});
  let policeView,mirror;
  if(atlas){
-  const {patrol}=await import('./police.mjs?v=cc18e6ea4e0c');
-  const view=await import('./police-view.mjs?v=cc18e6ea4e0c');
+  const {patrol}=await import('./police.mjs?v=2386f2d4c934');
+  const view=await import('./police-view.mjs?v=2386f2d4c934');
   const setting=$('police');$('policeRow').hidden=false;
   try{setting.value=storage?.getItem('chill.patrol')||'normal'}catch{}
   if(!setting.value)setting.value='normal';
   const law=patrol(c,setting.value);
-  mirror=(await import('./mirror.mjs?v=cc18e6ea4e0c')).rearMirror(draw.renderer,scene,c);
+  mirror=(await import('./mirror.mjs?v=2386f2d4c934')).rearMirror(draw.renderer,scene,c);
   const rear=$('mirror');$('mirrorRow').hidden=false;
   try{rear.checked=storage?.getItem('chill.mirror')!=='off'}catch{}
   rear.onchange=()=>{try{storage?.setItem('chill.mirror',rear.checked?'on':'off')}catch{}};
@@ -171,9 +171,9 @@ async function start(){
  const online=profile.action!=='solo';
  slow.disabled=online;
  const heading=courseCamera(c);
- const contest=slideMap?await (await import('./slide-view.mjs?v=cc18e6ea4e0c')).competition(c,profile,scene,cam):null;
+ const contest=slideMap?await (await import('./slide-view.mjs?v=2386f2d4c934')).competition(c,profile,scene,cam):null;
  const scores=scoreHUD(c,profile,storage);
- const races=atlas?(await import('./race-view.mjs?v=cc18e6ea4e0c')).racing(c,profile,scene,()=>{
+ const races=atlas?(await import('./race-view.mjs?v=2386f2d4c934')).racing(c,profile,scene,()=>{
   follow=c.yaw;height=c.y;rise=0;fx.clear();
  }):null;
  const feel=feedback(c,online,()=>slow.checked&&!c.race,emit);
@@ -187,7 +187,7 @@ async function start(){
  if(contest){codes.push('KeyY');codes.splice(codes.indexOf('Digit1'),5);codes.splice(codes.indexOf('KeyE'),1)}
  let looks,showLook;
  if(!contest&&!atlas){
-  const theme=await import('./looks.mjs?v=cc18e6ea4e0c');
+  const theme=await import('./looks.mjs?v=2386f2d4c934');
   looks=theme.decorations(scene,c);
   const caption=document.createElement('div');caption.id='district';$('hud').append(caption);
   let hideLabel;

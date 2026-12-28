@@ -1,9 +1,9 @@
-import {damage,dents,mark} from './damage.mjs?v=cc18e6ea4e0c';
+import {damage,dents,mark} from './damage.mjs?v=2386f2d4c934';
 import * as T from 'three';
-import {visibleCars,sizes} from './traffic.mjs?v=cc18e6ea4e0c';
-import {roadPose,grade} from './track.mjs?v=cc18e6ea4e0c';
+import {visibleCars,sizes} from './traffic.mjs?v=2386f2d4c934';
+import {roadPose,grade} from './track.mjs?v=2386f2d4c934';
 
-import {body,palette} from './traffic-body.mjs?v=cc18e6ea4e0c';
+import {body,palette} from './traffic-body.mjs?v=2386f2d4c934';
 const box=new T.BoxGeometry();
 const sphere=new T.SphereGeometry(.5,16,9),fin=new T.ConeGeometry(.5,1,4).rotateZ(Math.PI/2);
 // Combine each silhouette into one static mesh, then instance it for every lane.

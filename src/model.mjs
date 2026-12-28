@@ -1,9 +1,9 @@
-import {customize} from './custom-car.mjs?v=cc18e6ea4e0c';
-import {damage,carDent} from './damage.mjs?v=cc18e6ea4e0c';
-import {track,grade} from './track.mjs?v=cc18e6ea4e0c';
-import {reflective} from './surfaces.mjs?v=cc18e6ea4e0c';
+import {customize} from './custom-car.mjs?v=2386f2d4c934';
+import {damage,carDent} from './damage.mjs?v=2386f2d4c934';
+import {track,grade} from './track.mjs?v=2386f2d4c934';
+import {reflective} from './surfaces.mjs?v=2386f2d4c934';
 import * as T from 'three';
-import {download} from './transfers.mjs?v=cc18e6ea4e0c';
+import {download} from './transfers.mjs?v=2386f2d4c934';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
 function texture(w,h,draw){
  const c=document.createElement('canvas');c.width=w;c.height=h;

@@ -1,9 +1,9 @@
-import {loadCar} from './model.mjs?v=cc18e6ea4e0c';
-import {vehicles} from './engines.mjs?v=cc18e6ea4e0c';
-import {step,angle} from './drive.mjs?v=cc18e6ea4e0c';
-import {circuit,entrant,pilot,titles} from './slides.mjs?v=cc18e6ea4e0c';
-import {choices,changeMap} from './slide-menu.mjs?v=cc18e6ea4e0c';
-import {arena} from './slide-art.mjs?v=cc18e6ea4e0c';
+import {loadCar} from './model.mjs?v=2386f2d4c934';
+import {vehicles} from './engines.mjs?v=2386f2d4c934';
+import {step,angle} from './drive.mjs?v=2386f2d4c934';
+import {circuit,entrant,pilot,titles} from './slides.mjs?v=2386f2d4c934';
+import {choices,changeMap} from './slide-menu.mjs?v=2386f2d4c934';
+import {arena} from './slide-art.mjs?v=2386f2d4c934';
 
 const $=id=>document.getElementById(id),score=r=>Math.floor(r.points+(r.chain?.points||0));
 const names=['Pelin','Derin','İdil','Rüzgâr','Aras','Deniz','Sarp'];

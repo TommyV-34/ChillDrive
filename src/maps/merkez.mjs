@@ -1,6 +1,6 @@
-import {roads} from './routes.mjs?v=cc18e6ea4e0c';
-import {streets} from './kent-kit.mjs?v=cc18e6ea4e0c';
-import {steel,ivory,amber,glass} from './scenery.mjs?v=cc18e6ea4e0c';
+import {roads} from './routes.mjs?v=2386f2d4c934';
+import {streets} from './kent-kit.mjs?v=2386f2d4c934';
+import {steel,ivory,amber,glass} from './scenery.mjs?v=2386f2d4c934';
 const pi=Math.PI;
 export function merkez(kit){
  const {place,walk}=streets(kit,roads.cadde5);

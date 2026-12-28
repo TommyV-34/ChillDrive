@@ -1,7 +1,7 @@
-import {roads,pose,half} from './routes.mjs?v=cc18e6ea4e0c';
-import {zone} from './regions.mjs?v=cc18e6ea4e0c';
-import {town,flower} from './district-kit.mjs?v=cc18e6ea4e0c';
-import {rand,wood,steel,ivory,amber,glass} from './scenery.mjs?v=cc18e6ea4e0c';
+import {roads,pose,half} from './routes.mjs?v=2386f2d4c934';
+import {zone} from './regions.mjs?v=2386f2d4c934';
+import {town,flower} from './district-kit.mjs?v=2386f2d4c934';
+import {rand,wood,steel,ivory,amber,glass} from './scenery.mjs?v=2386f2d4c934';
 const blue=0x075fa4,red=0xd54429;
 export function coast(kit,ground){
  const {frame,out,site}=kit,{house,plant,cut}=town(kit,3,ground);

@@ -1,11 +1,11 @@
-import {celik} from './celik.mjs?v=cc18e6ea4e0c';
-import {mese} from './mese.mjs?v=cc18e6ea4e0c';
-import {merkez} from './merkez.mjs?v=cc18e6ea4e0c';
-import {boulevard} from './bulvar.mjs?v=cc18e6ea4e0c';
-import {roads,pose,half} from './routes.mjs?v=cc18e6ea4e0c';
-import {cevre} from './cevre.mjs?v=cc18e6ea4e0c';
-import {town,brick,sea} from './district-kit.mjs?v=cc18e6ea4e0c';
-import {rand,wood,steel,ivory,glass,amber} from './scenery.mjs?v=cc18e6ea4e0c';
+import {celik} from './celik.mjs?v=2386f2d4c934';
+import {mese} from './mese.mjs?v=2386f2d4c934';
+import {merkez} from './merkez.mjs?v=2386f2d4c934';
+import {boulevard} from './bulvar.mjs?v=2386f2d4c934';
+import {roads,pose,half} from './routes.mjs?v=2386f2d4c934';
+import {cevre} from './cevre.mjs?v=2386f2d4c934';
+import {town,brick,sea} from './district-kit.mjs?v=2386f2d4c934';
+import {rand,wood,steel,ivory,glass,amber} from './scenery.mjs?v=2386f2d4c934';
 const red=0xb82415;
 export function redCity(kit,ground){
  const {frame}=kit,{cut}=town(kit,0,ground);

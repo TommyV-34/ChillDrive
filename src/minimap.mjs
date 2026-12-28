@@ -1,5 +1,5 @@
-import {announcement,regions,zone} from './maps/regions.mjs?v=cc18e6ea4e0c';
-import {classic,list,district} from './maps/routes.mjs?v=cc18e6ea4e0c';
+import {announcement,regions,zone} from './maps/regions.mjs?v=2386f2d4c934';
+import {classic,list,district} from './maps/routes.mjs?v=2386f2d4c934';
 export function mapHUD(){
  const radar=document.createElement('canvas'),name=document.createElement('div');
  radar.width=radar.height=360;radar.id='radar';name.id='district';

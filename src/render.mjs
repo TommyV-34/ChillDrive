@@ -1,8 +1,8 @@
-import {wake} from './wake.mjs?v=cc18e6ea4e0c';
-import {environment} from './surfaces.mjs?v=cc18e6ea4e0c';
+import {wake} from './wake.mjs?v=2386f2d4c934';
+import {environment} from './surfaces.mjs?v=2386f2d4c934';
 import * as T from 'three';
-import {pigments} from './model.mjs?v=cc18e6ea4e0c';
-import {worlds} from './drive.mjs?v=cc18e6ea4e0c';
+import {pigments} from './model.mjs?v=2386f2d4c934';
+import {worlds} from './drive.mjs?v=2386f2d4c934';
 
 export function output(canvas,scene,camera){
  const renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance'});

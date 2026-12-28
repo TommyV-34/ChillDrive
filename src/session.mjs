@@ -1,9 +1,9 @@
-import {packMods,unpackMods,stock} from './mods.mjs?v=cc18e6ea4e0c';
-import {pack,motion,readMotion,packWrecks,unpackWrecks} from './wire.mjs?v=cc18e6ea4e0c';
-import {wrecks,receiveWrecks} from './traffic.mjs?v=cc18e6ea4e0c';
-import {Stream,clock,snapshot,distance,rendezvous} from './sync.mjs?v=cc18e6ea4e0c';
-import {peerView} from './peers.mjs?v=cc18e6ea4e0c';
-import {dial} from './room.mjs?v=cc18e6ea4e0c';
+import {packMods,unpackMods,stock} from './mods.mjs?v=2386f2d4c934';
+import {pack,motion,readMotion,packWrecks,unpackWrecks} from './wire.mjs?v=2386f2d4c934';
+import {wrecks,receiveWrecks} from './traffic.mjs?v=2386f2d4c934';
+import {Stream,clock,snapshot,distance,rendezvous} from './sync.mjs?v=2386f2d4c934';
+import {peerView} from './peers.mjs?v=2386f2d4c934';
+import {dial} from './room.mjs?v=2386f2d4c934';
 
 const $=id=>document.getElementById(id);
 export function session(profile,c,scene,audio,place){
@@ -139,7 +139,7 @@ export function session(profile,c,scene,audio,place){
     });
    }
    if(c.open&&c.law){
-    const {policeLink}=await import('./police-net.mjs?v=cc18e6ea4e0c');
+    const {policeLink}=await import('./police-net.mjs?v=2386f2d4c934');
     if(current!==attempt)return;
     police=policeLink(room,c,peers);
    }

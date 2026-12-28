@@ -1,4 +1,4 @@
-import {pose,half,junction,pavement} from './routes.mjs?v=cc18e6ea4e0c';
+import {pose,half,junction,pavement} from './routes.mjs?v=2386f2d4c934';
 export const rand=i=>{const t=Math.sin(3.21+i*125.97)*25201.72;return t-Math.floor(t)};
 export const steel=0x364456,ivory=0xffedcd,amber=0xffab3e,wood=0x864729,glass=0x264757;
 export function scenery(ground,out={parts:[],trees:[],solids:[],lines:[],signs:[],lights:[],trucks:[]}){

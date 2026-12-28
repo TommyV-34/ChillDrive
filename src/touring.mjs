@@ -1,11 +1,11 @@
-import {damage,dents,mark} from './damage.mjs?v=cc18e6ea4e0c';
+import {damage,dents,mark} from './damage.mjs?v=2386f2d4c934';
 import * as T from 'three';
-import {soft} from './model.mjs?v=cc18e6ea4e0c';
-import {visibleCars} from './traffic.mjs?v=cc18e6ea4e0c';
-import {roadPose,grade} from './track.mjs?v=cc18e6ea4e0c';
-import {body,palette as colors} from './traffic-body.mjs?v=cc18e6ea4e0c';
-import {classic} from './maps/routes.mjs?v=cc18e6ea4e0c';
-import {zone} from './maps/regions.mjs?v=cc18e6ea4e0c';
+import {soft} from './model.mjs?v=2386f2d4c934';
+import {visibleCars} from './traffic.mjs?v=2386f2d4c934';
+import {roadPose,grade} from './track.mjs?v=2386f2d4c934';
+import {body,palette as colors} from './traffic-body.mjs?v=2386f2d4c934';
+import {classic} from './maps/routes.mjs?v=2386f2d4c934';
+import {zone} from './maps/regions.mjs?v=2386f2d4c934';
 export {body};
 const localPaint=[[0x7b3724,0x194459,0xc69a41],[0xfeaa1c,0xddd6ca,0x22537b],[0x302142,0xc8224a,0x112033],[0xb6d6df,0x008197,0xf2efd9]];
 function tags(root){

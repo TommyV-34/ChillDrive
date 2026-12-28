@@ -1,5 +1,5 @@
-import {mountain} from './maps/mountain.mjs?v=cc18e6ea4e0c';
-import {motorway} from './maps/motorway.mjs?v=cc18e6ea4e0c';
+import {mountain} from './maps/mountain.mjs?v=2386f2d4c934';
+import {motorway} from './maps/motorway.mjs?v=2386f2d4c934';
 
 export const maps={ open:{name:'Açık Dünya',count:1,start:0,grade:0},mountain,motorway,stunt:{name:'Stunt Alanı',count:1,start:0,grade:0},slides:{name:'Drift Parkurları',count:1,start:0,grade:0,track:[{x:0,y:0,z:0,dx:0,dz:-1}],portal:{x:0,y:0,z:10000}}},spacing=2;
 export let track,count,length,grade,start,portal,highway,stunt,open;

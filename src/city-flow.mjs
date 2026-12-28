@@ -1,7 +1,7 @@
 import {CatmullRomCurve3,Vector3 as V,Quaternion,Euler} from 'three';
-import {roads,project,pose,half} from './maps/routes.mjs?v=cc18e6ea4e0c';
-import {mix32} from './flow.mjs?v=cc18e6ea4e0c';
-import {spawn,settle,retired,closing,promote,sizes,updateWrecks} from './traffic.mjs?v=cc18e6ea4e0c';
+import {roads,project,pose,half} from './maps/routes.mjs?v=2386f2d4c934';
+import {mix32} from './flow.mjs?v=2386f2d4c934';
+import {spawn,settle,retired,closing,promote,sizes,updateWrecks} from './traffic.mjs?v=2386f2d4c934';
 
 const wrap=(x,l)=>(x%l+l)%l;
 const ring=roads.halka,street=roads.bulvar||roads.cadde;

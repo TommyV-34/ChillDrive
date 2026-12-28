@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {track} from './track.mjs?v=cc18e6ea4e0c';
-import {classic} from './maps/routes.mjs?v=cc18e6ea4e0c';
-import {bridges} from './maps/ring.mjs?v=cc18e6ea4e0c';
+import {track} from './track.mjs?v=2386f2d4c934';
+import {classic} from './maps/routes.mjs?v=2386f2d4c934';
+import {bridges} from './maps/ring.mjs?v=2386f2d4c934';
 
 export function roof(c,x,z){
  if(c.open){

@@ -1,5 +1,8 @@
-import {turnServers} from './rtc-config.mjs?v=cc18e6ea4e0c';
+import {turnServers} from './rtc-config.mjs?v=2386f2d4c934';
 
+// Keep the four responsive relays from this app's Trystero selection.
+// The fifth default endpoint repeatedly rejected WebSocket upgrades (503).
+const relays=['wss://no.str.cr','wss://relay.angor.io','wss://relay.nostr.com','wss://relay.snort.social'];
 const alphabet='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const version='28.0';
 const build=version+'-'+(new URL(import.meta.url).searchParams.get('v')||'dev');
@@ -55,7 +58,7 @@ export async function dial(code,action,world,signal,driftTarget){
  if(signal?.aborted)throw Error('İptal edildi.');
  const join=discovery(rtc,local);
  const room=join({appId:'chilldrive-code',password:code,identity:'none',maxUsers:6,
-  maxReceiveBytes:4096,turnConfig:turnServers,...(local?{rtcConfig:{iceServers:[]}}:{})},code);
+  maxReceiveBytes:4096,turnConfig:turnServers,...(local?{rtcConfig:{iceServers:[]}}:{relayConfig:{urls:relays}})},code);
  const ask=room.makeAction('ask'),offer=room.makeAction('world');
  let current=action==='host'?worldOf(world):null;
  return new Promise((resolve,reject)=>{

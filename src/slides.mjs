@@ -1,8 +1,8 @@
 import {CatmullRomCurve3,Vector3} from 'three';
 import R from '../vendor/rapier/rapier.mjs';
-import {createCar,drive,reset,step,angle} from './drive.mjs?v=cc18e6ea4e0c';
-import {driftDefaults} from './settings.mjs?v=cc18e6ea4e0c';
-import {scoring} from './score.mjs?v=cc18e6ea4e0c';
+import {createCar,drive,reset,step,angle} from './drive.mjs?v=2386f2d4c934';
+import {driftDefaults} from './settings.mjs?v=2386f2d4c934';
+import {scoring} from './score.mjs?v=2386f2d4c934';
 const layouts={
  liman:[16,[[0,0],[0,-110],[25,-165],[80,-180],[125,-150],[130,-95],[165,-55],[220,-65],[255,-110],[310,-120],[345,-75],[335,-15],[285,20],[225,10],[170,30],[140,80],[85,100],[25,70]]],
  bogaz:[14,[[0,0],[10,-90],[60,-140],[125,-125],[160,-70],[215,-45],[270,-75],[290,-140],[345,-185],[410,-165],[430,-100],[395,-45],[390,20],[340,70],[265,65],[205,35],[145,45],[100,95],[40,85]]],

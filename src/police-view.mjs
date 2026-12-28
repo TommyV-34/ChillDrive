@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {body} from './touring.mjs?v=cc18e6ea4e0c';
-import {soft} from './model.mjs?v=cc18e6ea4e0c';
+import {body} from './touring.mjs?v=2386f2d4c934';
+import {soft} from './model.mjs?v=2386f2d4c934';
 
 function lettering(){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=124;

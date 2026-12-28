@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {roadPose} from './track.mjs?v=cc18e6ea4e0c';
+import {roadPose} from './track.mjs?v=2386f2d4c934';
 // The first nine meshes are seeded oak, ash and aspen pairs from ez-tree.
 // Last pair is the clustered trunk and sampled twig canopy of fir_tree_01 C.
 export function woodland({root,images,material,clock},data,renderer){

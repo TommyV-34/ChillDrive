@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {choices,changeMap} from './slide-menu.mjs?v=cc18e6ea4e0c';
-import {classic,pose,roads} from './maps/routes.mjs?v=cc18e6ea4e0c';
-import {courses,run,ranking} from './race.mjs?v=cc18e6ea4e0c';
-import {reset} from './drive.mjs?v=cc18e6ea4e0c';
+import {choices,changeMap} from './slide-menu.mjs?v=2386f2d4c934';
+import {classic,pose,roads} from './maps/routes.mjs?v=2386f2d4c934';
+import {courses,run,ranking} from './race.mjs?v=2386f2d4c934';
+import {reset} from './drive.mjs?v=2386f2d4c934';
 const $=id=>document.getElementById(id);
 const stamp=ms=>Math.floor(ms/60000)+':'+(ms/1000%60).toFixed(3).padStart(6,'0');
 

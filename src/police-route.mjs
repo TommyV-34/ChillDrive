@@ -1,5 +1,5 @@
-import {nodes,list,nearestRoad,pose,half,project} from './maps/routes.mjs?v=cc18e6ea4e0c';
-import {clamp,angle} from './drive.mjs?v=cc18e6ea4e0c';
+import {nodes,list,nearestRoad,pose,half,project} from './maps/routes.mjs?v=2386f2d4c934';
+import {clamp,angle} from './drive.mjs?v=2386f2d4c934';
 
 // Power and grip endpoints correspond to 25 m and 175 m.
 export const levels=[

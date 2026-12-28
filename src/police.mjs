@@ -1,10 +1,10 @@
 import R from '../vendor/rapier/rapier.mjs';
 import {Vector3 as V,Quaternion} from 'three';
-import {defaults,forces,step,reset,angle,clamp} from './drive.mjs?v=cc18e6ea4e0c';
-import {classic,nearestRoad,pose,half,district,list} from './maps/routes.mjs?v=cc18e6ea4e0c';
-import {roadStart} from './maps/atlas.mjs?v=cc18e6ea4e0c';
-import {control,routesTo,levels} from './police-route.mjs?v=cc18e6ea4e0c';
-import {closing,promote} from './traffic.mjs?v=cc18e6ea4e0c';
+import {defaults,forces,step,reset,angle,clamp} from './drive.mjs?v=2386f2d4c934';
+import {classic,nearestRoad,pose,half,district,list} from './maps/routes.mjs?v=2386f2d4c934';
+import {roadStart} from './maps/atlas.mjs?v=2386f2d4c934';
+import {control,routesTo,levels} from './police-route.mjs?v=2386f2d4c934';
+import {closing,promote} from './traffic.mjs?v=2386f2d4c934';
 
 const up=new V(0,1,0),gears=[0,14,25,37,49,62,78],counts=[3,1,3,6,12,20];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z,a.y-b.y);

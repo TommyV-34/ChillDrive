@@ -1,7 +1,7 @@
-import {highwayFlow,mix32} from './flow.mjs?v=cc18e6ea4e0c';
+import {highwayFlow,mix32} from './flow.mjs?v=2386f2d4c934';
 import R from '../vendor/rapier/rapier.mjs';
 import {Vector3 as V,Quaternion,Euler} from 'three';
-import {track,grade,length,roadPose,portal} from './track.mjs?v=cc18e6ea4e0c';
+import {track,grade,length,roadPose,portal} from './track.mjs?v=2386f2d4c934';
 export const lanes=[-6,-2,2,6];
 export const sizes={car:[1.85,4.4,1.48],van:[2.08,5.6,2.32],bus:[2.46,11,3.24],truck:[2.5,13,3.68]};
 const mod=(x,n)=>((x%n)+n)%n;

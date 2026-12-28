@@ -1,10 +1,10 @@
-import {dial,newCode,normalize,invalid,version,worldOf} from './room.mjs?v=cc18e6ea4e0c';
-import {choices} from './slide-menu.mjs?v=cc18e6ea4e0c';
-import {profiles} from './profiles.mjs?v=cc18e6ea4e0c';
-import {vehicles,loadRecordings} from './engines.mjs?v=cc18e6ea4e0c';
-import {maps} from './track.mjs?v=cc18e6ea4e0c';
-import {studio} from './workshop.mjs?v=cc18e6ea4e0c';
-import {shop} from './style-shop.mjs?v=cc18e6ea4e0c';
+import {dial,newCode,normalize,invalid,version,worldOf} from './room.mjs?v=2386f2d4c934';
+import {choices} from './slide-menu.mjs?v=2386f2d4c934';
+import {profiles} from './profiles.mjs?v=2386f2d4c934';
+import {vehicles,loadRecordings} from './engines.mjs?v=2386f2d4c934';
+import {maps} from './track.mjs?v=2386f2d4c934';
+import {studio} from './workshop.mjs?v=2386f2d4c934';
+import {shop} from './style-shop.mjs?v=2386f2d4c934';
 const colors=['#ff6539','#e9244b','#ffc735','#53dc9b','#11c6db','#377aff','#a675fa','#f390be','#e7edef','#393949'];
 const $=id=>document.getElementById(id);
 export const validColor=x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x);

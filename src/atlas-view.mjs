@@ -1,17 +1,17 @@
-import {vergeMask,divider,cargo} from './ring-detail.mjs?v=cc18e6ea4e0c';
-import {reflective} from './surfaces.mjs?v=cc18e6ea4e0c';
+import {vergeMask,divider,cargo} from './ring-detail.mjs?v=2386f2d4c934';
+import {reflective} from './surfaces.mjs?v=2386f2d4c934';
 import * as T from 'three';
-import {buildCity} from './city.mjs?v=cc18e6ea4e0c';
+import {buildCity} from './city.mjs?v=2386f2d4c934';
 import R from '../vendor/rapier/rapier.mjs';
-import {body} from './traffic-body.mjs?v=cc18e6ea4e0c';
-import {climate} from './climate.mjs?v=cc18e6ea4e0c';
-import {regions,zone} from './maps/regions.mjs?v=cc18e6ea4e0c';
-import {classic} from './maps/routes.mjs?v=cc18e6ea4e0c';
-import {waterfront} from './maps/strait.mjs?v=cc18e6ea4e0c';
-import {country} from './maps/country.mjs?v=cc18e6ea4e0c';
-import {roadside,fixedBox} from './maps/ring.mjs?v=cc18e6ea4e0c';
-import {heightAt,tiles,xyz,faces,tags,guards,tileKey} from './maps/atlas.mjs?v=cc18e6ea4e0c';
-import {list,roads,nodes,pose,half,rail,pavement,nearestRoad,junction,district,projectPeak,ease} from './maps/routes.mjs?v=cc18e6ea4e0c';
+import {body} from './traffic-body.mjs?v=2386f2d4c934';
+import {climate} from './climate.mjs?v=2386f2d4c934';
+import {regions,zone} from './maps/regions.mjs?v=2386f2d4c934';
+import {classic} from './maps/routes.mjs?v=2386f2d4c934';
+import {waterfront} from './maps/strait.mjs?v=2386f2d4c934';
+import {country} from './maps/country.mjs?v=2386f2d4c934';
+import {roadside,fixedBox} from './maps/ring.mjs?v=2386f2d4c934';
+import {heightAt,tiles,xyz,faces,tags,guards,tileKey} from './maps/atlas.mjs?v=2386f2d4c934';
+import {list,roads,nodes,pose,half,rail,pavement,nearestRoad,junction,district,projectPeak,ease} from './maps/routes.mjs?v=2386f2d4c934';
 
 const pi=Math.PI,V=T.Vector3,rand=i=>{const n=Math.sin(i*12.568)*17278.393;return n-Math.floor(n)};
 
@@ -611,7 +611,7 @@ export async function landscape(kit,trees,fog,sun){
  add(sail,metal,red,517,52,1187,7,4,7);
  }
  const belt=classic?country(heightAt,roadside(heightAt)):waterfront(heightAt);
- const street=classic?null:await (await import('./downtown.mjs?v=cc18e6ea4e0c')).downtown(kit,belt.bulvar);
+ const street=classic?null:await (await import('./downtown.mjs?v=2386f2d4c934')).downtown(kit,belt.bulvar);
  custom=true;
  for(const p of belt.solids)solids.push(fixedBox(p));
  const shapes={cube,tube,cone,sail,rock:ball},mats={cargo:cargo(),wet:material('wall',{roughness:.16,metalness:.28}),stone,brick,metal,light,facade,acoustic,tower,cliff:materialRock,straw:material('grass',{})};

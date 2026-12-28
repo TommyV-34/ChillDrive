@@ -1,6 +1,6 @@
-import {roads} from './routes.mjs?v=cc18e6ea4e0c';
-import {streets} from './kent-kit.mjs?v=cc18e6ea4e0c';
-import {steel,ivory,amber,wood} from './scenery.mjs?v=cc18e6ea4e0c';
+import {roads} from './routes.mjs?v=2386f2d4c934';
+import {streets} from './kent-kit.mjs?v=2386f2d4c934';
+import {steel,ivory,amber,wood} from './scenery.mjs?v=2386f2d4c934';
 const red=0xb73e24,blue=0x285068;
 export function stack(f,x,z,n=2){
  const palette=[blue,red,0x3c7971,amber,0x862d24];
