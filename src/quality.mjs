@@ -1,6 +1,7 @@
 // One ordered ladder, shared by the presets and the frame-time controller.
-export const levels=[1,.9,.8,.7,.6,.6,.6,.6,.52].map((scale,i)=>({
- scale,ao:i<5,detail:i<6?1:.54,shadow:i<7?122:53,msaa:i<8
+export const levels=[1,.9,.8,.7,.6,.6,.58,.55,.52].map((scale,i)=>({
+ scale,ao:i<5,detail:i<2?1:i<6?.65:.28,shadow:i<2?122:i<6?83:38,msaa:i<8,
+ name:i<2?'Yüksek':i<6?'Orta':'Düşük',dpr:i<2?1.5:i<6?1.25:1
 }));
 export function governor(change){
  const modes={auto:0,high:0,medium:2,low:8};
@@ -9,8 +10,8 @@ export function governor(change){
   index=next;elapsed=frames=good=0;change(levels[next]);
  }
  return {
-  select(value){
-   mode=Object.hasOwn(modes,value)?value:'auto';last=0;apply(modes[mode]);return mode;
+  select(value,initial){
+   mode=Object.hasOwn(modes,value)?value:'auto';last=0;apply(mode==='auto'?(modes[initial]??0):modes[mode]);return mode;
   },
   sample(ms){
    if(mode!=='auto'||document.hidden||ms<=0||ms>1000)return;

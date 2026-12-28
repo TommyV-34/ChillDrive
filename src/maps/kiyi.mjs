@@ -1,5 +1,5 @@
-import {roads,pose} from './routes.mjs?v=7b3f56962545';
-import {rand,wood,steel,ivory,amber} from './scenery.mjs?v=7b3f56962545';
+import {roads,pose} from './routes.mjs?v=8ea934e8b0e3';
+import {rand,wood,steel,ivory,amber} from './scenery.mjs?v=8ea934e8b0e3';
 const blue=0x075fa4,red=0xd54429;
 export function coast(kit,ground){
  const {frame,site}=kit;

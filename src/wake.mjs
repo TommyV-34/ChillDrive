@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {soft} from './model.mjs?v=7b3f56962545';
+import {soft} from './model.mjs?v=8ea934e8b0e3';
 import R from '../vendor/rapier/rapier.mjs';
 
 // Fixed pool, just two draws for the whole wake.
@@ -33,7 +33,8 @@ export function wake(scene){
   if(!leaves.visible)return 0;
   if((scan-=dt)<=0){
    scan=.065;origin.copy(car);origin.y+=1.25;
-   const blocked=!!car.sim.castRay(new R.Ray(origin,sun),125,true,R.QueryFilterFlags.ONLY_FIXED);
+   const ray=new R.Ray(origin,sun);
+   const blocked=!!(car.sim.castRay(ray,125,true,R.QueryFilterFlags.ONLY_FIXED)||car.structures?.hit(ray,125,true));
    if(shade&&!blocked)adapt=1;
    shade=blocked;
   }

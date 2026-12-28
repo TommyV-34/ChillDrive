@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {roadPose} from './track.mjs?v=7b3f56962545';
+import {roadPose} from './track.mjs?v=8ea934e8b0e3';
 // The first nine meshes are seeded oak, ash and aspen pairs from ez-tree.
 // Last pair is the clustered trunk and sampled twig canopy of fir_tree_01 C.
 export function woodland({root,images,material,clock},data,renderer){
@@ -73,7 +73,8 @@ export function woodland({root,images,material,clock},data,renderer){
   tree.push([instances(trunk,bark,96,true),instances(leaf,leaves,96,true),instances(billboard,sprite,600,false)]);
  }
  renderer.setRenderTarget(before);renderer.setClearAlpha(alpha);
- const sites=new Map();
+ const sites=new Map(),nearby=new Map();
+ const angleCache={};let lastDetail;
  let skip=0,lastReset,prevX=Infinity,prevZ=Infinity,prevYaw=0;
  return {
   add(tile,s,d,h,id,rot,ground){
@@ -82,22 +83,40 @@ export function woodland({root,images,material,clock},data,renderer){
   },
   plant(tile,p,h,id,rot,spread=1){
    if(!sites.has(tile))sites.set(tile,[]);
-   sites.get(tile).push({p,h,id,rot,spread});
+   const item={p,h,id,rot,spread};
+   sites.get(tile).push(item);
+   const key=Math.floor(p.x/96)*10000+Math.floor(p.z/96);
+   if(!nearby.has(key))nearby.set(key,[]);
+   nearby.get(key).push(item);
   },
   drop(tile){sites.delete(tile)},
   update(c){
    const detail=c.detail??1,kent=c.open&&c.x<1200;
-   if(kent&&lastReset===c.resetId&&(prevX-c.x)**2+(prevZ-c.z)**2<2.25&&Math.abs(c.yaw-prevYaw)<.026)return;
+   const changed=lastDetail!==detail||detail<1&&c.sight.moved(angleCache);
+   lastDetail=detail;
+   if(!changed&&kent&&lastReset===c.resetId&&(prevX-c.x)**2+(prevZ-c.z)**2<2.25&&Math.abs(c.yaw-prevYaw)<.026)return;
    prevX=c.x;prevZ=c.z;prevYaw=c.yaw;
-   if(!kent&&detail<1&&lastReset===c.resetId&&skip++%5)return;
+   if(!changed&&!kent&&detail<1&&lastReset===c.resetId&&skip++%5)return;
    lastReset=c.resetId;
    for(const group of tree)for(const m of group)m.count=0;
    const sx=Math.sin(c.yaw),sz=Math.cos(c.yaw);
-   for(const rows of sites.values())for(const {p,h,id,rot,spread=1} of rows){
+   let cells=sites.values();
+   if(c.open&&detail<1){
+    cells=[];
+    const range=520*detail;
+    for(let i=Math.floor((c.x-range)/96);i<=Math.floor((c.x+range)/96);i++)
+     for(let j=Math.floor((c.z-range)/96);j<=Math.floor((c.z+range)/96);j++){
+      const rows=nearby.get(i*10000+j);if(rows)cells.push(rows);
+     }
+   }
+   for(const rows of cells)for(const {p,h,id,rot,spread=1} of rows){
     const dx=p.x-c.x,dz=p.z-c.z;
     if(kent&&p.x<1200&&dx*dx+dz*dz>(detail<1?115**2:230**2))continue;
     const dist=Math.sqrt(dx*dx+dz*dz);
-    if(dist>520*detail||dist>32&&(c.open?dx*sx-dz*sz<-16:c.z<p.z-8))continue;
+    if(dist>520*detail)continue;
+    if(detail<1){
+     if(!c.sight.sees(p.x,p.z,16)||dist>30&&Math.abs(rot*57)%1>(detail<.5?.48:.8))continue;
+    }else if(dist>32&&(c.open?dx*sx-dz*sz<-16:c.z<p.z-8))continue;
     const [wood,leaves,card]=tree[id];
     pose.position.set(p.x,p.y,p.z);pose.scale.set(h*spread/14,h/14,h*spread/14);
     const angle=Math.atan2(dx,dz);

@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {download} from './transfers.mjs?v=7b3f56962545';
-import {sizes} from './traffic.mjs?v=7b3f56962545';
+import {download} from './transfers.mjs?v=8ea934e8b0e3';
+import {sizes} from './traffic.mjs?v=8ea934e8b0e3';
 
 export let paintMap;
 const models=[],cars=[0,1,2,3,4,6,7,10];

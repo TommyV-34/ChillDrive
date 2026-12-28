@@ -1,5 +1,5 @@
-import {touge} from './touge.mjs?v=7b3f56962545';
-import {maps} from '../track.mjs?v=7b3f56962545';
+import {touge} from './touge.mjs?v=8ea934e8b0e3';
+import {maps} from '../track.mjs?v=8ea934e8b0e3';
 export let route;
 export async function preparePass(json,bin){
  if(!json){

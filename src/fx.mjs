@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {tailpipe} from './exhaust.mjs?v=7b3f56962545';
-import {soft} from './model.mjs?v=7b3f56962545';
+import {tailpipe} from './exhaust.mjs?v=8ea934e8b0e3';
+import {soft} from './model.mjs?v=8ea934e8b0e3';
 export function tyres(scene){
  const pipes=tailpipe(scene);
  const max=1200, pos=new T.BufferAttribute(new Float32Array(max*18),3).setUsage(T.DynamicDrawUsage);

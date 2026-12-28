@@ -1,4 +1,4 @@
-import {classic,startPose,roads,pose,half} from './maps/routes.mjs?v=7b3f56962545';
+import {classic,startPose,roads,pose,half} from './maps/routes.mjs?v=8ea934e8b0e3';
 
 function course(name,length,interval,at){
  const gates=[],count=Math.ceil(length/interval);

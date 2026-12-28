@@ -1,9 +1,9 @@
-import {customize} from './custom-car.mjs?v=7b3f56962545';
-import {damage,carDent} from './damage.mjs?v=7b3f56962545';
-import {track,grade} from './track.mjs?v=7b3f56962545';
-import {reflective} from './surfaces.mjs?v=7b3f56962545';
+import {customize} from './custom-car.mjs?v=8ea934e8b0e3';
+import {damage,carDent} from './damage.mjs?v=8ea934e8b0e3';
+import {track,grade} from './track.mjs?v=8ea934e8b0e3';
+import {reflective} from './surfaces.mjs?v=8ea934e8b0e3';
 import * as T from 'three';
-import {download} from './transfers.mjs?v=7b3f56962545';
+import {download} from './transfers.mjs?v=8ea934e8b0e3';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
 function texture(w,h,draw){
  const c=document.createElement('canvas');c.width=w;c.height=h;
@@ -145,6 +145,24 @@ export async function loadCar(scene,url,slot=0){
   }
  }
  const kit=customize(root,body,wheels,plate,folded,paint,soft,fade,url);
+ // The stock wheel is narrower than 20 pixels in the low chase view.
+ // Keep the custom rims intact. Pack the four stock wheels in one draw.
+ const wheelMap=texture(128,128,g=>{
+  g.fillStyle='#191b20';g.fillRect(0,0,128,128);
+  g.translate(64,64);g.strokeStyle='#b0afaa';g.lineWidth=4;
+  g.beginPath();g.arc(0,0,45,0,Math.PI*2);g.stroke();
+  for(let j=0;j<10;j++){
+   g.rotate(Math.PI/5);g.beginPath();g.moveTo(0,0);g.lineTo(44,4);g.stroke();
+  }
+ });
+ const simpleGeo=new T.CylinderGeometry(.344,.344,.306,28);
+ simpleGeo.clearGroups();
+ const uv=simpleGeo.attributes.uv;
+ for(let j=0;j<58;j++)uv.setXY(j,0,0);
+ simpleGeo.rotateZ(Math.PI/2);
+ const simple=new T.InstancedMesh(simpleGeo,new T.MeshLambertMaterial({map:wheelMap}),4);
+ simple.frustumCulled=false;simple.visible=false;root.add(simple);
+ const rim=wheels[0].children.find(m=>/Forged|Alloy/.test(m.name));
  function color(hex){
   selected.set(hex);paint.color.copy(selected);
   pigments[slot].copy(selected).convertLinearToSRGB();
@@ -163,13 +181,18 @@ export async function loadCar(scene,url,slot=0){
   if(c.park){root.quaternion.copy(c.q);root.position.y+=.49;root.translateY(-.49)}
   body.quaternion.copy(root.quaternion).invert().multiply(c.q);
   body.position.set(0,-.49,0).applyQuaternion(body.quaternion);body.position.y+=.49;
+  simple.visible=c.detail<.5&&!!rim?.visible&&fade.value===1;
+  if(simple.visible)simple.material.color.copy(rim.material.color);
   wheels.forEach((w,i)=>{
    const tyre=c.wheels[i];
    w.position.set(tyre.x,.344+(c.floatTime>0?-.16:tyre.travel)-.49,tyre.z).applyQuaternion(body.quaternion);
    w.position.y+=.49;
    w.rotation.set(tyre.spin,i<2?-c.front:0,0,'YXZ');
    w.quaternion.premultiply(body.quaternion);
+   w.visible=!simple.visible;
+   if(simple.visible){w.updateMatrix();simple.setMatrixAt(i,w.matrix)}
   });
+  if(simple.visible)simple.instanceMatrix.needsUpdate=true;
   if(c.motion){
    // Apply the residual movement only to the shell, after placing the tyres.
    let {pitch,roll,lift,dr}=c.motion;

@@ -1,15 +1,15 @@
-import {coatDesign} from './custom-car.mjs?v=7b3f56962545';
-import {damage} from './damage.mjs?v=7b3f56962545';
-import {climate} from './climate.mjs?v=7b3f56962545';
+import {coatDesign} from './custom-car.mjs?v=8ea934e8b0e3';
+import {damage} from './damage.mjs?v=8ea934e8b0e3';
+import {climate} from './climate.mjs?v=8ea934e8b0e3';
 import * as T from 'three';
 import {CSM} from '../vendor/golden/CSM.js';
-import {download,pictures} from './transfers.mjs?v=7b3f56962545';
+import {download,pictures} from './transfers.mjs?v=8ea934e8b0e3';
 import {HDRLoader} from '../vendor/golden/HDRLoader.js';
-import {woodland} from './woodland.mjs?v=7b3f56962545';
-import {county} from './county.mjs?v=7b3f56962545';
-import {goldenPost} from './golden-post.mjs?v=7b3f56962545';
-import {reflective} from './surfaces.mjs?v=7b3f56962545';
-import {fleet} from './touring.mjs?v=7b3f56962545';
+import {woodland} from './woodland.mjs?v=8ea934e8b0e3';
+import {county} from './county.mjs?v=8ea934e8b0e3';
+import {goldenPost} from './golden-post.mjs?v=8ea934e8b0e3';
+import {reflective} from './surfaces.mjs?v=8ea934e8b0e3';
+import {fleet} from './touring.mjs?v=8ea934e8b0e3';
 
 const base='./assets/golden/';
 export async function goldenHour(scene,camera,renderer,open=false,rain=false){
@@ -116,8 +116,8 @@ export async function goldenHour(scene,camera,renderer,open=false,rain=false){
  const kit={scene,dome,skyLight,rain,material,root,clock,images,sun};
  const regional=climate(kit,fog,csm);
  const trees=woodland(kit,data,renderer);
- const road=open?await (await import('./atlas-view.mjs?v=7b3f56962545')).landscape(kit,trees,fog,csm):county(kit,trees);
- const cars=fleet(kit,open?(await import('./maps/atlas.mjs?v=7b3f56962545')).cityCars:undefined);
+ const road=open?await (await import('./atlas-view.mjs?v=8ea934e8b0e3')).landscape(kit,trees,fog,csm):county(kit,trees);
+ const cars=fleet(kit,open?(await import('./maps/atlas.mjs?v=8ea934e8b0e3')).cityCars:undefined);
  const players=new WeakSet();
  function finishCar(car){
   if(players.has(car))return;
@@ -171,7 +171,13 @@ export async function goldenHour(scene,camera,renderer,open=false,rain=false){
  }
  const previous=new T.Euler();
  return {
-  quality(q){csm.maxFar=q.shadow;csm.updateFrustums()},
+  quality(q){
+   csm.maxFar=q.shadow;csm.updateFrustums();
+   const pixels=q.detail<.5?512:q.detail<1?1024:1536;
+   for(const {shadow} of csm.lights)if(shadow.mapSize.x!==pixels){
+    shadow.mapSize.setScalar(pixels);shadow.map?.dispose();shadow.map=null;
+   }
+  },
   show(on){
    root.visible=on;
    if(on){

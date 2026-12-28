@@ -1,12 +1,12 @@
-import {results,resultKeys,cruise} from './results.mjs?v=7b3f56962545';
-import {drive} from './drive.mjs?v=7b3f56962545';
-import {board} from './positions.mjs?v=7b3f56962545';
-import {loadCar} from './model.mjs?v=7b3f56962545';
-import {vehicles} from './engines.mjs?v=7b3f56962545';
-import {step,angle} from './drive.mjs?v=7b3f56962545';
-import {circuit,entrant,pilot,titles} from './slides.mjs?v=7b3f56962545';
-import {choices,changeMap} from './slide-menu.mjs?v=7b3f56962545';
-import {arena} from './slide-art.mjs?v=7b3f56962545';
+import {results,resultKeys,cruise} from './results.mjs?v=8ea934e8b0e3';
+import {drive} from './drive.mjs?v=8ea934e8b0e3';
+import {board} from './positions.mjs?v=8ea934e8b0e3';
+import {loadCar} from './model.mjs?v=8ea934e8b0e3';
+import {vehicles} from './engines.mjs?v=8ea934e8b0e3';
+import {step,angle} from './drive.mjs?v=8ea934e8b0e3';
+import {circuit,entrant,pilot,titles} from './slides.mjs?v=8ea934e8b0e3';
+import {choices,changeMap} from './slide-menu.mjs?v=8ea934e8b0e3';
+import {arena} from './slide-art.mjs?v=8ea934e8b0e3';
 
 const $=id=>document.getElementById(id),score=r=>Math.floor(r.points+(r.chain?.points||0));
 const names=['Pelin','Derin','İdil','Rüzgâr','Aras','Deniz','Sarp'];

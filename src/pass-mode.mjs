@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {route,passKeys} from './maps/pass.mjs?v=7b3f56962545';
-import {createCar,drive,reset,step,defaults} from './drive.mjs?v=7b3f56962545';
-import {vehicles} from './engines.mjs?v=7b3f56962545';
-import {loadCar,soft} from './model.mjs?v=7b3f56962545';
-import {scoring} from './score.mjs?v=7b3f56962545';
+import {route,passKeys} from './maps/pass.mjs?v=8ea934e8b0e3';
+import {createCar,drive,reset,step,defaults} from './drive.mjs?v=8ea934e8b0e3';
+import {vehicles} from './engines.mjs?v=8ea934e8b0e3';
+import {loadCar,soft} from './model.mjs?v=8ea934e8b0e3';
+import {scoring} from './score.mjs?v=8ea934e8b0e3';
 
 const labels=['Serbest iniş','Drift puanı','Arkadaşlarla iniş','Bot yarışı'];
 const metres=s=>Math.max(0,Math.round(route.length-s))+' m';

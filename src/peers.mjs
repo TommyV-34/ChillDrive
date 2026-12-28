@@ -1,10 +1,10 @@
-import {allowed,label as makeLabel,place} from './labels.mjs?v=7b3f56962545';
-import {vehicleIndex,vehicles} from './engines.mjs?v=7b3f56962545';
-import {raycast} from './maps/stunt.mjs?v=7b3f56962545';
+import {allowed,label as makeLabel,place} from './labels.mjs?v=8ea934e8b0e3';
+import {vehicleIndex,vehicles} from './engines.mjs?v=8ea934e8b0e3';
+import {raycast} from './maps/stunt.mjs?v=8ea934e8b0e3';
 import {Vector3} from 'three';
-import {loadCar} from './model.mjs?v=7b3f56962545';
-import {tyres} from './fx.mjs?v=7b3f56962545';
-import {worlds,clamp} from './drive.mjs?v=7b3f56962545';
+import {loadCar} from './model.mjs?v=8ea934e8b0e3';
+import {tyres} from './fx.mjs?v=8ea934e8b0e3';
+import {worlds,clamp} from './drive.mjs?v=8ea934e8b0e3';
 
 export function peerView(scene,slot,audio){
  const label=makeLabel(),realm=document.createElement('small');label.append(realm);

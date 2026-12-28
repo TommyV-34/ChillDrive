@@ -1,9 +1,9 @@
 import R from '../../vendor/rapier/rapier.mjs';
 import {Vector3} from 'three';
-import {classic,list,roads,startPose,pose,nearestRoad,half,rail,project} from './routes.mjs?v=7b3f56962545';
-import {inlet} from './cove.mjs?v=7b3f56962545';
-import {updateCars,beginFlow} from '../city-flow.mjs?v=7b3f56962545';
-export {cityCars} from '../city-flow.mjs?v=7b3f56962545';
+import {classic,list,roads,startPose,pose,nearestRoad,half,rail,project} from './routes.mjs?v=8ea934e8b0e3';
+import {inlet} from './cove.mjs?v=8ea934e8b0e3';
+import {updateCars,beginFlow} from '../city-flow.mjs?v=8ea934e8b0e3';
+export {cityCars} from '../city-flow.mjs?v=8ea934e8b0e3';
 
 export const tiles=new Map(),guards=[],tileKey=(x,z)=>Math.floor(x/400)*100+Math.floor(z/400);
 export let xyz,faces,tags;
@@ -104,7 +104,7 @@ function stream(c,x,z,initial){
   if(dist<720&&!c.active.has(t))c.active.set(t,c.sim.createCollider(mesh(t)));
   if(dist>900&&c.active.has(t)){c.sim.removeCollider(c.active.get(t),false);c.active.delete(t)}
  }
- if(initial)c.sim.step();
+ if(initial){c.structures?.({x,z,resetId:-1,roadTime:c.roadTime});c.sim.step()}
 }
 export function tunnelCamera(c,cam){
  const a=c.near;
@@ -149,6 +149,7 @@ export function restoreOpen(c,initial){
 }
 export function openStep(c,dt){
  c.roadTime+=dt;
+ c.structures?.(c);
  stream(c,c.x,c.z,false);
  if((c.roadTime-(c.sampleTime??-1))>.025){
   c.near=nearestRoad(c.x,c.z);c.sampleTime=c.roadTime;

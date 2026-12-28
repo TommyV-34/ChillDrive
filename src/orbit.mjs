@@ -1,6 +1,6 @@
 import * as T from 'three';
 import R from '../vendor/rapier/rapier.mjs';
-import {read,write,listen} from './garage.mjs?v=7b3f56962545';
+import {read,write,listen} from './garage.mjs?v=8ea934e8b0e3';
 
 export function orbit(canvas){
  let held=false,yaw=0,pitch=0,released=-Infinity,from=0,up=0,lastX,lastY;

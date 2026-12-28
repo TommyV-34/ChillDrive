@@ -1,8 +1,8 @@
 import {CatmullRomCurve3,Vector3 as V,Quaternion,Euler} from 'three';
-import {addRoutes,streetSample} from './streets.mjs?v=7b3f56962545';
-import {classic,roads,project,pose,half,junction} from './maps/routes.mjs?v=7b3f56962545';
-import {mix32} from './flow.mjs?v=7b3f56962545';
-import {spawn,settle,retired,closing,promote,sizes,updateWrecks} from './traffic.mjs?v=7b3f56962545';
+import {addRoutes,streetSample} from './streets.mjs?v=8ea934e8b0e3';
+import {classic,roads,project,pose,half,junction} from './maps/routes.mjs?v=8ea934e8b0e3';
+import {mix32} from './flow.mjs?v=8ea934e8b0e3';
+import {spawn,settle,retired,closing,promote,sizes,updateWrecks} from './traffic.mjs?v=8ea934e8b0e3';
 
 const wrap=(x,l)=>(x%l+l)%l;
 const ring=roads.halka,street=roads.bulvar||roads.cadde;
@@ -69,7 +69,7 @@ function init(c){
 }
 export function beginFlow(c){
  if(c.flowSeed!==c.seed)init(c);
- c.absent=new Set();c.foreign=new Map();
+ c.absent=new Set();c.foreign=new Map();c.flowDue=null;
  for(const v of c.cars){
   sampleFlow(v,c.roadTime);v.bypass=v.delay=v.lead=v.next=0;v.braking=false;
   if(Math.hypot(v.x-c.checkpoint.x,v.z-c.checkpoint.z)<42)c.absent.add(v.id);
@@ -88,23 +88,32 @@ export function updateCars(c,dt){
  const now=c.roadTime;
  // Nearby crossings get priority over a turning vehicle. Sample neighbours
  // on the same clock on all clients, including when nobody is driving there.
+ // Reuse the exact ordered list between wakeups. A backwards clock
+ // adjustment invalidates it, just as a respawn resets all deadlines.
+ let due=c.flowDue;
+ if(!due||now<c.flowLast||now>=c.flowWake){
+  due=c.flowDue=[];c.flowWake=Infinity;
+  for(const v of c.cars){
+   if(v.next>now&&v.next-now<.35)c.flowWake=Math.min(c.flowWake,v.next);
+   else due.push(v);
+  }
+ }
+ c.flowLast=now;
  const crossings=[];
- if(!classic)for(const v of c.cars){
-  if(v.next>now&&v.next-now<.35)continue;
+ if(!classic)for(const v of due){
   if((v.line&&(v.signal||v.stop||v.braking)||v.ring)&&Math.abs(c.x-v.x)<245&&Math.abs(c.z-v.z)<245)crossings.push(v);
  }
  for(const o of c.fleet.values())if(o.dynamic||o.remote)slow.push({...o.b.translation(),speed:0});
- for(const v of c.cars){
-  // Always sample the shared clock, including the first frame after loading.
-  // During play a discontinuity must not bring a previously culled car into view.
-  if(v.next>now&&v.next-now<.35)continue;
+ let count=0;
+ for(const v of due){
   const far=(c.x-v.x)**2+(c.z-v.z)**2>410**2;
   sampleFlow(v,now+(v.lead||0));
   const id=v.id,o=c.fleet.get(id);
   const d2=(c.x-v.x)**2+(c.z-v.z)**2;
   if(!classic&&d2>453**2&&!o&&!v.bypass&&!v.delay){
-   c.absent.delete(id);v.next=now+.32;continue;
+   c.absent.delete(id);v.next=now+.32;c.flowWake=Math.min(c.flowWake,v.next);continue;
   }
+  due[count++]=v;
   if(c.foreign.has(id))continue;
   if(o?.dynamic){
    settle(o,dt);
@@ -179,20 +188,21 @@ export function updateCars(c,dt){
   car.b.setNextKinematicTranslation(p);car.b.setNextKinematicRotation(q);
   if(closing(c.body.collider(0),car.col,c.body.linvel(),car.velocity,dt))promote(car);
  }
+ due.length=count;
 }
 export function cityCars(c){
- const rows=[];
+ const rows=[],range=c.detail<.5?165:c.detail<1?260:400;
  if(c.spawnCars)for(const v of c.cars){
   const o=c.fleet.get(v.id);
   if(o?.dynamic||o?.remote){const p=o.b.translation();rows.push({...v,fade:o.fade,p,q:o.b.rotation(),delta:Math.hypot(p.x-c.x,p.z-c.z)});continue}
   if(c.absent.has(v.id))continue;
   if(Math.abs(v.x-c.x)>400||Math.abs(v.z-c.z)>400)continue;
   const delta=Math.hypot(v.x-c.x,v.z-c.z);
-  if(delta<400)rows.push({...v,...poseOf(v),delta,fade:clamp((delta-315)/85)});
+  if(delta<range)rows.push({...v,...poseOf(v),delta,fade:clamp((delta-315)/85)});
  }
  for(const v of c.parkedCars||[]){
   v.delta=Math.hypot(v.p.x-c.x,v.p.z-c.z);
-  if(v.delta<340)rows.push(v);
+  if(v.delta<Math.min(340,range))rows.push(v);
  }
  for(const v of parkedHills){
   const delta=Math.hypot(v.p.x-c.x,v.p.z-c.z);

@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {soft} from './model.mjs?v=7b3f56962545';
-import {zone} from './maps/regions.mjs?v=7b3f56962545';
+import {soft} from './model.mjs?v=8ea934e8b0e3';
+import {zone} from './maps/regions.mjs?v=8ea934e8b0e3';
 const outlets=[-.782,-.626,.626,.782];
 
 export function tailpipe(scene){

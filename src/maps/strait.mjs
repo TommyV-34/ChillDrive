@@ -1,11 +1,11 @@
-import {hoshi} from './hoshi.mjs?v=7b3f56962545';
-import {inCove,village} from './cove.mjs?v=7b3f56962545';
-import {coast} from './kiyi.mjs?v=7b3f56962545';
-import {redCity} from './kizil.mjs?v=7b3f56962545';
-import {bogaz} from './bogaz.mjs?v=7b3f56962545';
-import {zone,regions,blend,neighbourhood} from './regions.mjs?v=7b3f56962545';
-import {list,pose,roads,junction,half} from './routes.mjs?v=7b3f56962545';
-import {scenery,steel,ivory,rand} from './scenery.mjs?v=7b3f56962545';
+import {hoshi} from './hoshi.mjs?v=8ea934e8b0e3';
+import {inCove,village} from './cove.mjs?v=8ea934e8b0e3';
+import {coast} from './kiyi.mjs?v=8ea934e8b0e3';
+import {redCity} from './kizil.mjs?v=8ea934e8b0e3';
+import {bogaz} from './bogaz.mjs?v=8ea934e8b0e3';
+import {zone,regions,blend,neighbourhood} from './regions.mjs?v=8ea934e8b0e3';
+import {list,pose,roads,junction,half} from './routes.mjs?v=8ea934e8b0e3';
+import {scenery,steel,ivory,rand} from './scenery.mjs?v=8ea934e8b0e3';
 export function waterfront(ground){
  const kit=scenery(ground),{out,frame,site}=kit;
  const ring=roads.halka;

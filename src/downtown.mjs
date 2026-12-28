@@ -1,4 +1,4 @@
-import {display,shopTypes,keepRight} from './shop-art.mjs?v=7b3f56962545';
+import {display,shopTypes,keepRight} from './shop-art.mjs?v=8ea934e8b0e3';
 import * as T from 'three';
 
 const shops=['KÖMÜR','KETEN','SAYFA','MAKAS','GÜN','DÖNENCE','MİRA','KAVİS','HARF','ÇINAR','MEYVE','BULVAR','MERCAN','İPEK','ROMAN','USTA','KORU','KADRAN','B  14   •   MERKEZ'];
@@ -72,7 +72,7 @@ function artwork(id){
  }
  return canvas;
 }
-import {download,pictures} from './transfers.mjs?v=7b3f56962545';
+import {download,pictures} from './transfers.mjs?v=8ea934e8b0e3';
 async function load(){
  const base='./assets/city/';
  const [manifest,mesh]=await download(['json','bin'].map(ext=>base+'downtown.'+ext),'Şehir indiriliyor');
@@ -199,16 +199,17 @@ export async function downtown({root,material},street){
   root.add(mesh);groups.push({tiles:[...tiles.values()],mesh,rooms,live:[]});
  }
  const cars=street.parking.map(({x,y,z,yaw,height,extent},i)=>({id:4900+i,kind:'car',width:1.85,height,extent,rand:i*5,signal:0,braking:false,p:new T.Vector3(x,y+height/2,z),q:new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw),delta:0}));
+ const angle={};
  let x=1e6,z=1e6,detail;
  return c=>{
   c.parkedCars=cars;
-  if((c.x-x)**2+(c.z-z)**2<10&&detail===c.detail)return;
+  if((c.x-x)**2+(c.z-z)**2<10&&detail===c.detail&&!(detail<1&&c.sight.moved(angle)))return;
   detail=c.detail;
-  const radius=detail<1?28**2:57**2;
+  const radius=detail<.5?12**2:detail<1?30**2:57**2;
   x=c.x;z=c.z;
-  hulls.count=0;
-  for(const a of roofs){
-   if((a.x-x)**2+(a.z-z)**2>205**2)continue;
+  hulls.count=0;hulls.visible=detail>=.5;
+  if(hulls.visible)for(const a of roofs){
+   if((a.x-x)**2+(a.z-z)**2>(detail<.5?60:205)**2)continue;
    const height=a.y-a.origin.y;
    pose.position.set(a.x,a.y-height/2,a.z);
    pose.rotation.set(0,a.yaw,0);pose.scale.set(a.w*4,height,a.l*4);
@@ -218,10 +219,11 @@ export async function downtown({root,material},street){
   for(const {tiles,mesh,rooms,live} of groups){
    let n=0,dirty=false;
    for(const tile of tiles){
-    if((tile.x-x)**2+(tile.z-z)**2>tile.reach)continue;
+     if((tile.x-x)**2+(tile.z-z)**2>Math.min(tile.reach,detail<.5?145**2:detail<1?210**2:Infinity))continue;
+    if(detail<1&&!c.sight.sees(tile.x,tile.z,58))continue;
     for(const p of tile.list){
      const d=(p.x-x)**2+(p.z-z)**2;
-     if(d>(detail<1?152:257)**2)continue;
+     if(d>(detail<.5?105:detail<1?167:257)**2||detail<1&&!c.sight.sees(p.x,p.z,23))continue;
      if(d>=p.max||(p.min?d<radius:p.detail&&d>=radius))continue;
      // A static bay can stay in its GPU slot across several visibility updates.
      if(live[n]!==p){

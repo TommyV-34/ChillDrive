@@ -1,11 +1,11 @@
 import R from '../vendor/rapier/rapier.mjs';
 import {Vector3 as V,Quaternion} from 'three';
-import {interact,advanceTraffic,resetTraffic,updateWrecks,shiftTraffic,clearLane} from './traffic.mjs?v=7b3f56962545';
-import {spawn,buildPark,restore,wheelRay,airControl,slippery,clearSpawn} from './maps/stunt.mjs?v=7b3f56962545';
-import {restoreOpen,openStep} from './maps/atlas.mjs?v=7b3f56962545';
-import {gripAt} from './maps/routes.mjs?v=7b3f56962545';
-import {descent,open,stunt,highway,track,sample,start,count,wrap,grade,portal,point,at} from './track.mjs?v=7b3f56962545';
-import {profiles} from './profiles.mjs?v=7b3f56962545';
+import {interact,advanceTraffic,resetTraffic,updateWrecks,shiftTraffic,clearLane} from './traffic.mjs?v=8ea934e8b0e3';
+import {spawn,buildPark,restore,wheelRay,airControl,slippery,clearSpawn} from './maps/stunt.mjs?v=8ea934e8b0e3';
+import {restoreOpen,openStep} from './maps/atlas.mjs?v=8ea934e8b0e3';
+import {gripAt} from './maps/routes.mjs?v=8ea934e8b0e3';
+import {descent,open,stunt,highway,track,sample,start,count,wrap,grade,portal,point,at} from './track.mjs?v=8ea934e8b0e3';
+import {profiles} from './profiles.mjs?v=8ea934e8b0e3';
 await R.init();
 export const step = 1/240;
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));

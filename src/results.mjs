@@ -1,4 +1,4 @@
-import {vehicles} from './engines.mjs?v=7b3f56962545';
+import {vehicles} from './engines.mjs?v=8ea934e8b0e3';
 const name=id=>vehicles[id]?.name||'—';
 export function results(list,mine,key,points,format){
  const value=p=>points?points(p):p.time,finished=p=>points?p.done:p.time;

@@ -85,6 +85,7 @@ export function goldenPost(renderer,scene,camera){
    gl_FragColor=vec4(color,1.);
   }`,{raw:{value:target.texture},ao:{value:ao.texture},depthMap,pixel,inverseVP,eye:{value:camera.position}});
  occlusion.frustumCulled=filter.frustumCulled=false;
+ const traffic=new T.Scene();traffic.matrixWorldAutoUpdate=false;
  const velocity=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{lastVP},
   vertexShader:`attribute mat4 lastPose; uniform mat4 lastVP; varying vec4 old;varying float z;
    void main(){
@@ -94,7 +95,8 @@ export function goldenPost(renderer,scene,camera){
    }`,
   fragmentShader:`varying vec4 old;varying float z;
    void main(){gl_FragColor=vec4(old.xy/max(.1,old.w)*.5+.5,z,1.);}`});
- return {target,graded,motion,run(uniforms,enabled){
+ traffic.overrideMaterial=velocity;
+ return {target,graded,motion,run(uniforms,enabled,reduced){
   const {width:w,height:h}=target;
   if(w!==lit.width||h!==lit.height){
    pixel.value.set(1/w,1/h);smaa.setSize(w,h);
@@ -104,10 +106,16 @@ export function goldenPost(renderer,scene,camera){
   inverseVP.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse);
   lastVP.value.copy(uniforms.lastVP.value);
   if(uniforms.strength.value>0){
+  if(reduced){
+   // No light or scenery traversal. Reuse the current fleet matrices without reparenting.
+   if(!traffic.children.length)scene.traverse(o=>{if(o.isInstancedMesh&&o.layers.isEnabled(2))traffic.children.push(o)});
+   renderer.setRenderTarget(motion);renderer.render(traffic,camera);
+  }else{
   const layers=camera.layers.mask;
   camera.layers.set(2);scene.overrideMaterial=velocity;
   renderer.setRenderTarget(motion);renderer.render(scene,camera);
   camera.layers.mask=layers;scene.overrideMaterial=null;
+  }
   }
   if(!enabled)return target.texture;
   renderer.setRenderTarget(ao);renderer.render(occlusion,camera);

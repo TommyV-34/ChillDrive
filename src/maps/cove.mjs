@@ -1,6 +1,6 @@
-import {roads,pose,half,project,pavement,junction,ease} from './routes.mjs?v=7b3f56962545';
-import {riviera} from './riviera.mjs?v=7b3f56962545';
-import {rand} from './scenery.mjs?v=7b3f56962545';
+import {roads,pose,half,project,pavement,junction,ease} from './routes.mjs?v=8ea934e8b0e3';
+import {riviera} from './riviera.mjs?v=8ea934e8b0e3';
+import {rand} from './scenery.mjs?v=8ea934e8b0e3';
 const pi=Math.PI;
 export function inCove(r,s){
  return r===roads.halka?s>=4632&&s<=5232:r===roads.kiyi&&s<=300;

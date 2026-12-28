@@ -1,7 +1,7 @@
 import * as T from 'three';
 import R from '../vendor/rapier/rapier.mjs';
-import {courses,gates} from './stunt-games.mjs?v=7b3f56962545';
-import {soft} from './model.mjs?v=7b3f56962545';
+import {courses,gates} from './stunt-games.mjs?v=8ea934e8b0e3';
+import {soft} from './model.mjs?v=8ea934e8b0e3';
 
 const tau=Math.PI*2,Y=new T.Vector3(0,1,0),V=T.Vector3;
 function canvas(w,h,paint){

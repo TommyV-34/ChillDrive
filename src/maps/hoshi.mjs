@@ -1,7 +1,7 @@
-import {roads,pose,junction,projectPeak,half} from './routes.mjs?v=7b3f56962545';
-import {town} from './district-kit.mjs?v=7b3f56962545';
-import {rand,steel,ivory,glass,amber} from './scenery.mjs?v=7b3f56962545';
-import {zone} from './regions.mjs?v=7b3f56962545';
+import {roads,pose,junction,projectPeak,half} from './routes.mjs?v=8ea934e8b0e3';
+import {town} from './district-kit.mjs?v=8ea934e8b0e3';
+import {rand,steel,ivory,glass,amber} from './scenery.mjs?v=8ea934e8b0e3';
+import {zone} from './regions.mjs?v=8ea934e8b0e3';
 const pink=0xff1458,blue=0x16c8ff,red=0xc62311;
 export function hoshi(kit,ground){
  const {frame,site,out}=kit,{house,plant,cut}=town(kit,2,ground);

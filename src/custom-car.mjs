@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {stock,validMods} from './mods.mjs?v=7b3f56962545';
+import {stock,validMods} from './mods.mjs?v=8ea934e8b0e3';
 const neons=[0,0x55f9ff,0xff2176,0xb27aff,0xff962a,0x84ff59];
 const shaders=new WeakSet();
 export function coatDesign(mat,u){

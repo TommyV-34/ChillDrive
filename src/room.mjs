@@ -1,4 +1,4 @@
-import {turnServers} from './rtc-config.mjs?v=7b3f56962545';
+import {turnServers} from './rtc-config.mjs?v=8ea934e8b0e3';
 
 // Keep the four responsive relays from this app's Trystero selection.
 // The fifth default endpoint repeatedly rejected WebSocket upgrades (503).

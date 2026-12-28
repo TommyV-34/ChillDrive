@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {route} from './maps/pass.mjs?v=7b3f56962545';
-import {soft} from './model.mjs?v=7b3f56962545';
+import {route} from './maps/pass.mjs?v=8ea934e8b0e3';
+import {soft} from './model.mjs?v=8ea934e8b0e3';
 
 export function landmarks(scene,c,add,bulbs,scenery){
  function glow(s,d,y,size,color,light=false){
@@ -63,6 +63,7 @@ export function landmarks(scene,c,add,bulbs,scenery){
  const veil=new T.Sprite(new T.SpriteMaterial({map:soft,color:0x6786b0,opacity:.54,transparent:true,fog:false,depthWrite:false,blending:T.AdditiveBlending}));
  veil.scale.setScalar(250);scene.add(moon,veil);
  return s=>{
+  veil.visible=c.detail>=.5;
   moon.position.set(c.x-225,c.y+137,c.z+840);veil.position.copy(moon.position);
   const clear=route.manzara.some(([a,b])=>s>=a&&s<=b)||s<1684||s>6960&&s<7440||s>12400;
   scene.fog.density=T.MathUtils.lerp(scene.fog.density,clear?.0051:.0082,.045);

@@ -1,5 +1,5 @@
 import {Vector3} from 'three';
-import {read,listen} from './garage.mjs?v=7b3f56962545';
+import {read,listen} from './garage.mjs?v=8ea934e8b0e3';
 let mode=read('chill.ui.ayar',{}).isim??'Yalnız arkadaşlar';
 listen('ayar',({ad,deger})=>{if(ad==='isim')mode=deger});
 export const allowed=friend=>mode==='Açık'||friend&&mode==='Yalnız arkadaşlar';

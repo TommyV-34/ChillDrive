@@ -1,4 +1,4 @@
-import {stock,plateText,validMods,limits,options} from './mods.mjs?v=7b3f56962545';
+import {stock,plateText,validMods,limits,options} from './mods.mjs?v=8ea934e8b0e3';
 const fields=[
  ['Jant',['Fabrika','Türbin','Çatal','Işın','Yıldız']],
  ['Arka kanat',['Yok','Dudak','Köprü','Pist']],

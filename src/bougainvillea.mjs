@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {rand} from './maps/scenery.mjs?v=7b3f56962545';
+import {rand} from './maps/scenery.mjs?v=8ea934e8b0e3';
 
 // Use two crossing planes per trellis panel. Their height follows both
 // end posts, even on the steep plots beside the aqueduct.

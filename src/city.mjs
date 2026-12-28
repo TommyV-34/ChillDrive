@@ -1,8 +1,8 @@
-import {buildings} from './maps/blocks.mjs?v=7b3f56962545';
+import {buildings} from './maps/blocks.mjs?v=8ea934e8b0e3';
 import * as T from 'three';
 import R from '../vendor/rapier/rapier.mjs';
-import {tileKey} from './maps/atlas.mjs?v=7b3f56962545';
-import {roads,pose,project} from './maps/routes.mjs?v=7b3f56962545';
+import {tileKey} from './maps/atlas.mjs?v=8ea934e8b0e3';
+import {roads,pose,project} from './maps/routes.mjs?v=8ea934e8b0e3';
 
 const pi=Math.PI,half=pi/2,up=new T.Vector3(0,1,0),height=z=>40-(z-870)*35/1140;
 const seed=n=>{const x=Math.sin(n*17.521+52)*83512;return x-Math.floor(x)};

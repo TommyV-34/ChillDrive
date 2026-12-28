@@ -1,10 +1,10 @@
-import {fullscreen,roomLink} from './screen.mjs?v=7b3f56962545';
-import {dial,newCode,normalize,invalid,version,worldOf} from './room.mjs?v=7b3f56962545';
-import {passChoices} from './pass-menu.mjs?v=7b3f56962545';
-import {choices} from './slide-menu.mjs?v=7b3f56962545';
-import {vehicles,vehicleIndex,loadRecordings} from './engines.mjs?v=7b3f56962545';
-import {studio} from './workshop.mjs?v=7b3f56962545';
-import {shop} from './style-shop.mjs?v=7b3f56962545';
+import {fullscreen,roomLink} from './screen.mjs?v=8ea934e8b0e3';
+import {dial,newCode,normalize,invalid,version,worldOf} from './room.mjs?v=8ea934e8b0e3';
+import {passChoices} from './pass-menu.mjs?v=8ea934e8b0e3';
+import {choices} from './slide-menu.mjs?v=8ea934e8b0e3';
+import {vehicles,vehicleIndex,loadRecordings} from './engines.mjs?v=8ea934e8b0e3';
+import {studio} from './workshop.mjs?v=8ea934e8b0e3';
+import {shop} from './style-shop.mjs?v=8ea934e8b0e3';
 
 const $=id=>document.getElementById(id);
 export const validColor=x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x);

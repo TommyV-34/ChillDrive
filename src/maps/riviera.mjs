@@ -1,5 +1,5 @@
-import {roads,pose,half,junction,pavement} from './routes.mjs?v=7b3f56962545';
-import {rand,wood,ivory} from './scenery.mjs?v=7b3f56962545';
+import {roads,pose,half,junction,pavement} from './routes.mjs?v=8ea934e8b0e3';
+import {rand,wood,ivory} from './scenery.mjs?v=8ea934e8b0e3';
 
 const sea=0x146987,ink=0x234858;
 export function riviera({frame,site,out},ground,villa){

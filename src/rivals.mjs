@@ -1,7 +1,7 @@
 import R from '../vendor/rapier/rapier.mjs';
 import {Vector3,Quaternion} from 'three';
-import {profiles} from './profiles.mjs?v=7b3f56962545';
-import {grid} from './race.mjs?v=7b3f56962545';
+import {profiles} from './profiles.mjs?v=8ea934e8b0e3';
+import {grid} from './race.mjs?v=8ea934e8b0e3';
 const names=['Duru','Berk','Ece','Mert','Ela','Kuzey','Deniz'];
 const colors=['#eb4534','#408bea','#ffbd2d','#1bd099','#db72fd','#ffdfe1','#2b3050'];
 const up=new Vector3(0,1,0),side=new Vector3(1,0,0);

@@ -1,4 +1,4 @@
-import {defaults} from './drive.mjs?v=7b3f56962545';
+import {defaults} from './drive.mjs?v=8ea934e8b0e3';
 
 export const rows=[
  ['power','Güç','Gaz verdiğinde ne kadar hızlı ivmeleneceğini belirler.',60,145],

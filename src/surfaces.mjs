@@ -1,4 +1,4 @@
-import {length,highway} from './track.mjs?v=7b3f56962545';
+import {length,highway} from './track.mjs?v=8ea934e8b0e3';
 import * as T from 'three';
 const loader=new T.TextureLoader();
 function texture(asset,type,scale){

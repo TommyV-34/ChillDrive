@@ -1,17 +1,18 @@
-import {vergeMask,divider,cargo} from './ring-detail.mjs?v=7b3f56962545';
-import {reflective} from './surfaces.mjs?v=7b3f56962545';
+import {staticCells} from './maps/static-cells.mjs?v=8ea934e8b0e3';
+import {vergeMask,divider,cargo} from './ring-detail.mjs?v=8ea934e8b0e3';
+import {reflective} from './surfaces.mjs?v=8ea934e8b0e3';
 import * as T from 'three';
-import {buildCity} from './city.mjs?v=7b3f56962545';
+import {buildCity} from './city.mjs?v=8ea934e8b0e3';
 import R from '../vendor/rapier/rapier.mjs';
-import {body} from './traffic-body.mjs?v=7b3f56962545';
-import {climate} from './climate.mjs?v=7b3f56962545';
-import {regions,zone} from './maps/regions.mjs?v=7b3f56962545';
-import {classic} from './maps/routes.mjs?v=7b3f56962545';
-import {waterfront} from './maps/strait.mjs?v=7b3f56962545';
-import {country} from './maps/country.mjs?v=7b3f56962545';
-import {roadside,fixedBox} from './maps/ring.mjs?v=7b3f56962545';
-import {heightAt,tiles,xyz,faces,tags,guards,tileKey} from './maps/atlas.mjs?v=7b3f56962545';
-import {list,roads,nodes,pose,half,rail,pavement,nearestRoad,junction,district,projectPeak,ease} from './maps/routes.mjs?v=7b3f56962545';
+import {body} from './traffic-body.mjs?v=8ea934e8b0e3';
+import {climate} from './climate.mjs?v=8ea934e8b0e3';
+import {regions,zone} from './maps/regions.mjs?v=8ea934e8b0e3';
+import {classic} from './maps/routes.mjs?v=8ea934e8b0e3';
+import {waterfront} from './maps/strait.mjs?v=8ea934e8b0e3';
+import {country} from './maps/country.mjs?v=8ea934e8b0e3';
+import {roadside,fixedBox} from './maps/ring.mjs?v=8ea934e8b0e3';
+import {heightAt,tiles,xyz,faces,tags,guards,tileKey} from './maps/atlas.mjs?v=8ea934e8b0e3';
+import {list,roads,nodes,pose,half,rail,pavement,nearestRoad,junction,district,projectPeak,ease} from './maps/routes.mjs?v=8ea934e8b0e3';
 
 const pi=Math.PI,V=T.Vector3,rand=i=>{const n=Math.sin(i*12.568)*17278.393;return n-Math.floor(n)};
 
@@ -299,7 +300,7 @@ export async function landscape(kit,trees,fog,sun){
    pts.push(xyz[k],xyz[k+1],xyz[k+2]);
   }
   g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.computeVertexNormals();
-  const hill=new T.Mesh(g,plain);hill.visible=false;root.add(hill);distant.set(t.id,hill);
+  const hill=new T.Mesh(g,plain);hill.visible=false;hill.matrixAutoUpdate=hill.matrixWorldAutoUpdate=false;root.add(hill);distant.set(t.id,hill);
  }
  const landmarks=new T.Group();root.add(landmarks);
  let far=false,custom=false;
@@ -627,11 +628,11 @@ export async function landscape(kit,trees,fog,sun){
  add(sail,metal,red,517,52,1187,7,4,7);
  }
  const belt=classic?country(heightAt,roadside(heightAt)):waterfront(heightAt);
- const life=classic?null:(await import('./life.mjs?v=7b3f56962545')).streetscape(kit,belt);
- const street=classic?null:await (await import('./downtown.mjs?v=7b3f56962545')).downtown(kit,belt.bulvar);
+ const life=classic?null:(await import('./life.mjs?v=8ea934e8b0e3')).streetscape(kit,belt);
+ const street=classic?null:await (await import('./downtown.mjs?v=8ea934e8b0e3')).downtown(kit,belt.bulvar);
  custom=true;
  for(const p of belt.solids)solids.push(fixedBox(p));
- if(belt.bloom)(await import('./bougainvillea.mjs?v=7b3f56962545')).flowers(root,belt.bloom,belt.canvasSails,belt.vines,material);
+ if(belt.bloom)(await import('./bougainvillea.mjs?v=8ea934e8b0e3')).flowers(root,belt.bloom,belt.canvasSails,belt.vines,material);
  const enamel=new T.MeshLambertMaterial();
  const limestone=material('stone',{normalMap:null,roughnessMap:null,roughness:.97},s=>{
   s.vertexShader='varying vec3 shore;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nshore=(instanceMatrix*vec4(position,1.)).xyz;');
@@ -682,6 +683,42 @@ export async function landscape(kit,trees,fog,sun){
   parts.forEach((a,i)=>{mesh.setMatrixAt(i,a.matrix);mesh.setColorAt(i,a.color)});
   mesh.castShadow=mesh.receiveShadow=m!==light;parent.add(mesh);
   mesh.updateMatrixWorld(true);mesh.computeBoundingSphere();
+  // Immutable source arrays let us return to full detail without regenerating the tile.
+  mesh.userData.original={mat:mesh.instanceMatrix.array.slice(),col:mesh.instanceColor.array.slice(),far:parent===landmarks,road:m===metal||m===light||m===enamel||g===concrete||m===stone&&g===cube||m===lawn};
+ }
+ function trim(o,c){
+  for(const mesh of o.children){
+   const src=mesh.userData.original;
+   if(!src){if(mesh.geometry===slat)mesh.visible=c.detail===1||c.sight.sees(mesh.position.x,mesh.position.z,16);continue}
+   const {mat,col,far,road}=src,a=mesh.instanceMatrix,b=mesh.instanceColor;
+   if(c.detail===1){
+    if(src.trimmed){
+     a.array.set(mat);b.array.set(col);mesh.count=a.count;mesh.visible=true;
+     a.clearUpdateRanges();b.clearUpdateRanges();a.needsUpdate=b.needsUpdate=true;src.trimmed=false;src.live=null;
+    }
+    continue;
+   }
+   src.trimmed=true;
+   const low=c.detail<.5;
+   const live=src.live??=new Int32Array(a.count).fill(-1);
+   let n=0,dirty=false;
+   for(let j=0;j<a.count;j++){
+    const i=j*16,x=mat[i+12],z=mat[i+14];
+    const r=Math.max(Math.abs(mat[i]),Math.abs(mat[i+2]),Math.abs(mat[i+8]),Math.abs(mat[i+10]),Math.abs(mat[i+5]));
+    const range=road?362:far?(low?365:620):(low?110:206);
+    if((x-c.x)**2+(z-c.z)**2>(r+range)**2||!c.sight.sees(x,z,14+r))continue;
+    if(live[n]===j){n++;continue}
+    dirty=true;live[n]=j;
+    for(let k=0;k<16;k++)a.array[n*16+k]=mat[i+k];
+    for(let k=0;k<3;k++)b.array[n*3+k]=col[j*3+k];
+    n++;
+   }
+   dirty||=mesh.count<n;
+   mesh.count=n;mesh.visible=!!n;
+   if(n&&dirty)for(const attr of [a,b]){
+    attr.clearUpdateRanges();attr.addUpdateRange(0,n*attr.itemSize);attr.needsUpdate=true;
+   }
+  }
  }
  for(const b of batches.values()){
   const key=b.m.id+'/'+b.g.id;
@@ -707,7 +744,7 @@ export async function landscape(kit,trees,fog,sun){
     build(parts.pop());
     if(!parts.length)pending.delete(best);
    }while(performance.now()<end);
-   if(pending.size)idle(slice,{timeout:100});
+   if(pending.size&&car.detail===1)idle(slice,{timeout:100});else streaming=false;
   }
   idle(slice,{timeout:100});
  }
@@ -715,10 +752,11 @@ export async function landscape(kit,trees,fog,sun){
  const palette={'Otoyol':[0xffd299,.0023,4.5],'Şehir':[0xffe5b9,.0028,4.8],'Orman':[0xd7d9ab,.0102,2.45],'Sahil':[0xffdfae,.0017,5.1],'Dağ':[0xffcdaf,.00155,4.4],'Kasaba':[0xffcc88,.0029,4.6],'Liman':[0xffc598,.0024,4.2]};
  const tone=new T.Color();
  const sky=classic?null:climate(kit,fog,sun);
- let last=0,seenX=Infinity,seenZ=Infinity;
+ const heading={};
+ let last=0,seenX=Infinity,seenZ=Infinity,detail;
  return c=>{
   if(!c.structures){
-   c.structures=solids.map(desc=>c.sim.createCollider(desc));
+   c.structures=staticCells(c.sim,solids);c.structures(c);
   }
   city(c);street?.(c);life?.(c);
   tunnelLights(c.near);
@@ -730,24 +768,31 @@ export async function landscape(kit,trees,fog,sun){
    }
   }
   const region=district(c.near.r,c.near.s);
-  if((c.x-seenX)**2+(c.z-seenZ)**2>16){
+  if(detail!==c.detail||(c.x-seenX)**2+(c.z-seenZ)**2>(c.detail<1?49:16)||c.detail<1&&c.sight.moved(heading)){
+  detail=c.detail;
+  trim(landmarks,c);
   seenX=c.x;seenZ=c.z;
   for(const [id,o] of blocks){
    const t=tiles.get(id);
-   o.visible=!t||(t.x-c.x)**2+(t.z-c.z)**2<(!classic&&c.x<1200&&t.x<1200?(c.detail<1?345:393)**2:880**2);
+   // Road tiles extend 200 m either side of the centre. Measure to their
+   // closest edge so an approaching bend is never cut by a tile boundary.
+   if(!t)o.visible=true;
+   else if(detail===1)o.visible=(t.x-c.x)**2+(t.z-c.z)**2<(!classic&&c.x<1200&&t.x<1200?393:880)**2;
+   else o.visible=c.sight.sees(t.x,t.z,300)&&Math.max(0,Math.abs(t.x-c.x)-200)**2+Math.max(0,Math.abs(t.z-c.z)-200)**2<(detail<.5?340:495)**2;
    if(pending.has(o)){
     o.userData.center=t;
     if(o.visible){pending.get(o).forEach(build);pending.delete(o)}
    }
-   if(o.visible&&c.x<1200&&!classic)for(const mesh of o.children){
+   if(o.visible)trim(o,c);
+   if(detail===1&&o.visible&&c.x<1200&&!classic)for(const mesh of o.children){
     if(!mesh.isInstancedMesh||!mesh.boundingSphere)continue;
     const b=mesh.boundingSphere,dx=b.center.x-c.x,dz=b.center.z-c.z;
     mesh.visible=dx*dx+dz*dz<(b.radius+235)**2;
    }
-   if(t){const hill=distant.get(id);hill.visible=!o.visible&&(classic||c.x>=1200||Math.abs(t.x-c.x)<1600&&Math.abs(t.z-c.z)<1600)}
+   if(t){const hill=distant.get(id);hill.visible=!o.visible&&detail===1&&(classic||c.x>=1200||Math.abs(t.x-c.x)<1600&&Math.abs(t.z-c.z)<1600)}
   }
   }
-  if(!streaming&&pending.size){streaming=true;stream(c)}
+  if(!streaming&&pending.size&&c.detail===1){streaming=true;stream(c)}
   if(sky){sky(c);if(c.near.r===roads.gecit)fog.density+=.0014*ease(c.near.s/120)*ease((roads.gecit.length-c.near.s)/120);return}
   const [col,density,intensity]=palette[region];
   const f=last===c.resetId?.034:1;last=c.resetId;

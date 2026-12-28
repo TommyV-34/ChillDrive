@@ -1,4 +1,4 @@
-import {roads,pose,junction,nearestRoad,half,ease} from './routes.mjs?v=7b3f56962545';
+import {roads,pose,junction,nearestRoad,half,ease} from './routes.mjs?v=8ea934e8b0e3';
 import R from '../../vendor/rapier/rapier.mjs';
 import {Quaternion,Vector3} from 'three';
 const ring=roads.halka,pi=Math.PI;

@@ -1,12 +1,12 @@
-import {damage,dents,mark} from './damage.mjs?v=7b3f56962545';
+import {damage,dents,mark} from './damage.mjs?v=8ea934e8b0e3';
 import * as T from 'three';
-import {soft} from './model.mjs?v=7b3f56962545';
-import {visibleCars} from './traffic.mjs?v=7b3f56962545';
-import {roadPose,grade} from './track.mjs?v=7b3f56962545';
-import {body,palette as colors} from './traffic-body.mjs?v=7b3f56962545';
-import {classic} from './maps/routes.mjs?v=7b3f56962545';
-import {zone} from './maps/regions.mjs?v=7b3f56962545';
-import {mint,variant,paintMap,lamps} from './mint.mjs?v=7b3f56962545';
+import {soft} from './model.mjs?v=8ea934e8b0e3';
+import {visibleCars} from './traffic.mjs?v=8ea934e8b0e3';
+import {roadPose,grade} from './track.mjs?v=8ea934e8b0e3';
+import {body,palette as colors} from './traffic-body.mjs?v=8ea934e8b0e3';
+import {classic} from './maps/routes.mjs?v=8ea934e8b0e3';
+import {zone} from './maps/regions.mjs?v=8ea934e8b0e3';
+import {mint,variant,paintMap,lamps} from './mint.mjs?v=8ea934e8b0e3';
 export {body};
 const localPaint=[[0x7b3724,0x194459,0xc69a41],[0xfeaa1c,0xddd6ca,0x22537b],[0x302142,0xc8224a,0x112033],[0xb6d6df,0x008197,0xf2efd9]];
 function tags(root){
@@ -46,16 +46,17 @@ export function fleet({root,material},cars=visibleCars){
   dents(mesh);mesh.layers.enable(2);
   mesh.geometry.setAttribute('lights',new T.InstancedBufferAttribute(new Float32Array(96*2),2));
   mesh.geometry.setAttribute('lastPose',new T.InstancedBufferAttribute(new Float32Array(96*16),16));
+  mesh.matrixAutoUpdate=mesh.matrixWorldAutoUpdate=false;
   mesh.receiveShadow=true;mesh.castShadow=near===true;root.add(mesh);pool.set(key,mesh);
   mesh.setColorAt(0,new T.Color());
  }
  return c=>{
-  const shown=new Set();
+  const shown=new Set(),low=c.detail<.5,reduced=c.detail<1;
   shade.count=0;plates.start();
   for(const mesh of pool.values())mesh.count=0;
   for(const v of cars(c)){
    const type=variant(v);
-   const dist=Math.abs(v.delta),near=dist<26?true:dist<92?false:'far',key=type+':'+near;
+   const dist=Math.abs(v.delta),near=dist<(low?10:reduced?18:26)?true:dist<(low?37:reduced?65:92)?false:'far',key=type+':'+near;
 
    const mesh=pool.get(key);
    if(v.p){p.position.copy(v.p);p.quaternion.copy(v.q);p.translateY(-v.height/2)}
@@ -63,6 +64,7 @@ export function fleet({root,material},cars=visibleCars){
     const a=roadPose(v.pos,v.x),dir=v.speed>=0?1:-1;
     p.position.copy(a);p.rotation.set(-grade*dir,-a.heading+(dir<0?Math.PI:0)-v.sideSpeed/30,0,'YXZ');
    }
+   if(reduced&&(dist>(low?165:260)||!c.sight.sees(p.position.x,p.position.z,v.extent+3)))continue;
    p.updateMatrix();
    const old=history.get(v.id);
    const prior=old&&Math.abs(old.elements[14]-p.position.z)<18?old:p.matrix;
@@ -70,10 +72,10 @@ export function fleet({root,material},cars=visibleCars){
    history.set(v.id,p.matrix.clone());shown.add(v.id);
    mesh.geometry.attributes.lights.setXY(mesh.count,c.roadTime%1<.5?v.signal||0:0,v.braking?1:0);
    const loc=c.open&&!classic?zone(p.position):c.theme;
-   if(type!==15&&loc!=null&&dist<35&&!v.fade)plates.show(v,loc,p,type);
+   if(type!==15&&loc!=null&&dist<(low?10:35)&&!v.fade)plates.show(v,loc,p,type);
    const color=type===7?0xffad13:loc!=null&&v.rand%4===0?localPaint[loc][v.rand%3]:colors[v.rand%colors.length];
    mark(mesh,c.wounds?.get(v.id),v.fade);mesh.setMatrixAt(mesh.count,p.matrix);mesh.setColorAt(mesh.count++,new T.Color(color));
-   if(!v.fade&&shade.count<128&&(!v.p||c.open)&&Math.abs(v.delta)<145){
+   if(!v.fade&&shade.count<128&&(!v.p||c.open)&&dist<(low?52:145)){
     flat.position.copy(p.position);flat.position.y+=.042;
     flat.rotation.copy(p.rotation);flat.scale.set(v.width*2.25,1,v.extent*1.98);
     flat.updateMatrix();shade.setMatrixAt(shade.count++,flat.matrix);
@@ -83,9 +85,9 @@ export function fleet({root,material},cars=visibleCars){
   shade.instanceMatrix.needsUpdate=true;
   for(const mesh of pool.values()){
    mesh.visible=!!mesh.count;if(!mesh.count)continue;
-   mesh.geometry.attributes.lights.needsUpdate=true;
-   mesh.geometry.attributes.lastPose.needsUpdate=true;mesh.instanceMatrix.needsUpdate=true;
-   if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+   for(const a of [mesh.geometry.attributes.lights,mesh.geometry.attributes.lastPose,mesh.instanceMatrix,mesh.instanceColor]){
+    a.clearUpdateRanges();a.addUpdateRange(0,mesh.count*a.itemSize);a.needsUpdate=true;
+   }
   }
  };
 }

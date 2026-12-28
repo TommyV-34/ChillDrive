@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {mint,paintMap} from './mint.mjs?v=7b3f56962545';
-import {soft} from './model.mjs?v=7b3f56962545';
+import {mint,paintMap} from './mint.mjs?v=8ea934e8b0e3';
+import {soft} from './model.mjs?v=8ea934e8b0e3';
 
 function lettering(){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=124;
@@ -65,7 +65,7 @@ export function policeView(scene,cam,c,audio){
   for(const light of lights)light.intensity=0;
   const voices=[];
   for(const {u,d,on} of fleet){
-   if(d>430)continue;
+   if(d>430||c.detail<1&&!on&&!c.sight.sees(u.x,u.z,7))continue;
    const roof=u.heavy?1.762:1.46;
    pose.position.copy(u);pose.position.y+=.49;pose.quaternion.copy(u.q);pose.translateY(-.49);
    pose.scale.set(u.heavy?1.09:1,1,u.heavy?1.08:1);pose.updateMatrix();

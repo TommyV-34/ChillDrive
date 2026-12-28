@@ -1,6 +1,6 @@
-import {list,pose,half,junction,pavement} from './routes.mjs?v=7b3f56962545';
-import {zone,regions} from './regions.mjs?v=7b3f56962545';
-import {rand,wood,ivory,glass,steel,amber} from './scenery.mjs?v=7b3f56962545';
+import {list,pose,half,junction,pavement} from './routes.mjs?v=8ea934e8b0e3';
+import {zone,regions} from './regions.mjs?v=8ea934e8b0e3';
+import {rand,wood,ivory,glass,steel,amber} from './scenery.mjs?v=8ea934e8b0e3';
 export const flower=0xb33162,sea=0x107180,brick=0xa3492e;
 const paint=[
  [0x8e442d,0xba643c,0xab8064,0x724338,0xa9513d,0xb78855],

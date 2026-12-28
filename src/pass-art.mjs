@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
-import {landmarks} from './pass-coast.mjs?v=7b3f56962545';
-import {soft} from './model.mjs?v=7b3f56962545';
-import {route} from './maps/pass.mjs?v=7b3f56962545';
+import {landmarks} from './pass-coast.mjs?v=8ea934e8b0e3';
+import {soft} from './model.mjs?v=8ea934e8b0e3';
+import {route} from './maps/pass.mjs?v=8ea934e8b0e3';
 
 const random=n=>{const v=Math.sin(n*78.233+26)*43758.545;return v-Math.floor(v)};
 function needles(){
@@ -129,17 +129,39 @@ export async function passArt(scene,c){
  }
  const bins=[];
  for(const e of entries)(bins[Math.floor(e.s/128)]??=[]).push(e);
- let last=-999;
+ let last=-999,detail;
+ const angle={};
+ const fixed=new T.Group();scene.add(fixed);
+ for(const [i,item] of scenery.entries()){
+  fixed.add(item.obj);item.i=i;
+ }
+ fixed.updateMatrixWorld(true);fixed.updateMatrixWorld=()=>{};
+ for(const [i,e] of entries.entries())e.density=random(i+38);
  return ()=>{
   const s=c.index*2;
   animate(s);
-  if(Math.abs(last-s)<12)return;
+  const low=c.detail<.5,reduced=c.detail<1;
+  if(detail===c.detail&&Math.abs(last-s)<(reduced?5:12)&&!(reduced&&c.sight.moved(angle)))return;
+  detail=c.detail;
   last=s;for(const m of groups.values())m.count=0;
-  for(const {obj,s:at} of scenery)obj.visible=Math.abs(at-s)<230;
+  for(const {obj,s:at,i} of scenery){
+   const mist=obj.isSprite&&obj.scale.x>30;
+   obj.visible=Math.abs(at-s)<230&&(!reduced||
+    (!mist||i%(low?5:2)===0)&&(!low||obj.scale.x!==7)&&(!low||!obj.isSprite||obj.scale.x>3||i%2===0||Math.abs(at-s)<50)&&
+    c.sight.sees(obj.position.x,obj.position.z,mist?87:12));
+  }
   for(let i=Math.floor((s-224)/128);i<=Math.floor((s+224)/128);i++)for(const item of bins[i]||[]){
    const d=Math.abs(item.s-s);
    if(d>(item.key==='Fern'?94:220))continue;
-   const m=groups.get(item.key+(d>58?'Far':''));
+   const k=item.key;
+   if(reduced){
+    const p=item.m.elements;
+    if(!c.sight.sees(p[12],p[14],16))continue;
+    if(k==='Fern'&&(d>(low?20:50)||item.density>(low?.09:.45)))continue;
+    if((k.startsWith('Pine')||k.startsWith('Bamboo'))&&(d>(low?145:190)||item.density>(low?.32:.72)))continue;
+    if((k==='Rock'||k==='Log')&&item.density>(low?.28:.65))continue;
+   }
+   const m=groups.get(k+(d>(low?(k==='Rail'||k==='Stone'?6:12):reduced?34:58)?'Far':''));
    if(m&&m.count<m.instanceMatrix.count)m.setMatrixAt(m.count++,item.m);
   }
   for(const m of groups.values()){m.visible=m.count>0;if(m.visible)m.instanceMatrix.needsUpdate=true}

@@ -1,8 +1,8 @@
 import R from '../vendor/rapier/rapier.mjs';
 import {Vector3,Quaternion} from 'three';
-import {allocate,policeShape} from './police.mjs?v=7b3f56962545';
-import {step} from './drive.mjs?v=7b3f56962545';
-import {clock} from './sync.mjs?v=7b3f56962545';
+import {allocate,policeShape} from './police.mjs?v=8ea934e8b0e3';
+import {step} from './drive.mjs?v=8ea934e8b0e3';
+import {clock} from './sync.mjs?v=8ea934e8b0e3';
 
 // Shared owner, sequence and demand header. Positions are in 8 cm (Y: 2 cm).
 const header=8,stride=18;

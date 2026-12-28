@@ -1,7 +1,7 @@
 import {CatmullRomCurve3,Vector3} from 'three';
-import {roads,pose} from './maps/routes.mjs?v=7b3f56962545';
-import {mix32} from './flow.mjs?v=7b3f56962545';
-import {sizes} from './traffic.mjs?v=7b3f56962545';
+import {roads,pose} from './maps/routes.mjs?v=8ea934e8b0e3';
+import {mix32} from './flow.mjs?v=8ea934e8b0e3';
+import {sizes} from './traffic.mjs?v=8ea934e8b0e3';
 
 export const districts=[
  {traffic:3,police:3,spacing:95,pace:17,alarm:44,call:1.22,cars:[0,1,2,3,7,7,8,5]},

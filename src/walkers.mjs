@@ -39,10 +39,10 @@ export function walkers(root,material){
    const p=people[k%6];if(!p.make||p.count>=7)return;
    const obj=p.objects[p.count]??=p.make();p.count++;
    const {model,mixer,actions}=obj;
-   model.visible=true;model.position.set(x,y+.11,z);model.rotation.y=face+Math.PI;
+   model.visible=true;model.matrixWorldAutoUpdate=true;model.position.set(x,y+.11,z);model.rotation.y=face+Math.PI;
    if(obj.walk!==walk){mixer.stopAllAction();actions[+walk].play();obj.walk=walk}
    mixer.setTime(t+k*.42);
   },
-  finish(){for(const p of people)for(let j=p.count;j<p.objects.length;j++)p.objects[j].model.visible=false}
+  finish(){for(const p of people)for(let j=p.count;j<p.objects.length;j++)p.objects[j].model.visible=p.objects[j].model.matrixWorldAutoUpdate=false}
  };
 }

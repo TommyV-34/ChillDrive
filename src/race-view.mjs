@@ -1,13 +1,13 @@
 import * as T from 'three';
-import {choices,changeMap} from './slide-menu.mjs?v=7b3f56962545';
-import {classic,pose,roads} from './maps/routes.mjs?v=7b3f56962545';
-import {courses,run,ranking} from './race.mjs?v=7b3f56962545';
-import {opponents} from './rivals.mjs?v=7b3f56962545';
-import {results,resultKeys,cruise} from './results.mjs?v=7b3f56962545';
-import {board} from './positions.mjs?v=7b3f56962545';
-import {loadCar} from './model.mjs?v=7b3f56962545';
-import {vehicles} from './engines.mjs?v=7b3f56962545';
-import {reset,step} from './drive.mjs?v=7b3f56962545';
+import {choices,changeMap} from './slide-menu.mjs?v=8ea934e8b0e3';
+import {classic,pose,roads} from './maps/routes.mjs?v=8ea934e8b0e3';
+import {courses,run,ranking} from './race.mjs?v=8ea934e8b0e3';
+import {opponents} from './rivals.mjs?v=8ea934e8b0e3';
+import {results,resultKeys,cruise} from './results.mjs?v=8ea934e8b0e3';
+import {board} from './positions.mjs?v=8ea934e8b0e3';
+import {loadCar} from './model.mjs?v=8ea934e8b0e3';
+import {vehicles} from './engines.mjs?v=8ea934e8b0e3';
+import {reset,step} from './drive.mjs?v=8ea934e8b0e3';
 const $=id=>document.getElementById(id);
 const stamp=ms=>Math.floor(ms/60000)+':'+(ms/1000%60).toFixed(3).padStart(6,'0');
 

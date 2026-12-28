@@ -1,7 +1,7 @@
 import {Quaternion,Vector3} from 'three';
-import {clamp,angle,worlds} from './drive.mjs?v=7b3f56962545';
-import {descent,count,portal,track,spacing,wrap,stunt,highway,open} from './track.mjs?v=7b3f56962545';
-import {cleanName,validColor} from './garage.mjs?v=7b3f56962545';
+import {clamp,angle,worlds} from './drive.mjs?v=8ea934e8b0e3';
+import {descent,count,portal,track,spacing,wrap,stunt,highway,open} from './track.mjs?v=8ea934e8b0e3';
+import {cleanName,validColor} from './garage.mjs?v=8ea934e8b0e3';
 
 export const clock=()=>performance.timeOrigin+performance.now();
 export const distance=(a,b)=>(descent?Math.abs(a-b):Math.min(wrap(a-b),wrap(b-a)))*spacing;

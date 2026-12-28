@@ -1,12 +1,12 @@
 import R from '../vendor/rapier/rapier.mjs';
 import {Vector3 as V,Quaternion} from 'three';
-import {defaults,forces,step,reset,angle,clamp} from './drive.mjs?v=7b3f56962545';
-import {classic,nearestRoad,pose,half,district,list} from './maps/routes.mjs?v=7b3f56962545';
-import {districts} from './streets.mjs?v=7b3f56962545';
-import {zone} from './maps/regions.mjs?v=7b3f56962545';
-import {roadStart} from './maps/atlas.mjs?v=7b3f56962545';
-import {control,routesTo,levels} from './police-route.mjs?v=7b3f56962545';
-import {closing,promote} from './traffic.mjs?v=7b3f56962545';
+import {defaults,forces,step,reset,angle,clamp} from './drive.mjs?v=8ea934e8b0e3';
+import {classic,nearestRoad,pose,half,district,list} from './maps/routes.mjs?v=8ea934e8b0e3';
+import {districts} from './streets.mjs?v=8ea934e8b0e3';
+import {zone} from './maps/regions.mjs?v=8ea934e8b0e3';
+import {roadStart} from './maps/atlas.mjs?v=8ea934e8b0e3';
+import {control,routesTo,levels} from './police-route.mjs?v=8ea934e8b0e3';
+import {closing,promote} from './traffic.mjs?v=8ea934e8b0e3';
 
 const up=new V(0,1,0),gears=[0,14,25,37,49,62,78],counts=[3,1,3,6,12,20];
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z,a.y-b.y);
@@ -23,6 +23,7 @@ function createUnit(c,id,a,heavy,block,serial){
  const q=new Quaternion().setFromAxisAngle(up,-a.heading);
  const body=c.sim.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(a.x,a.y+.59,a.z)
   .setRotation(q).setCcdEnabled(true).setCanSleep(false));
+ c.structures?.spawn(a);
  const collider=c.sim.createCollider(policeShape(heavy),body);
  const wheels=[-1.39,1.39].flatMap(z=>[-.85,.85].map(x=>({x,z,spin:0,travel:0,load:0})));
  return {id,serial,heavy,block,body,collider,q,wheels,sim:c.sim,open:true,park:true,events:[],
@@ -206,7 +207,8 @@ export function patrol(c,mode='normal'){
   if(d>(searching?22:55)&&forward<d*(searching?.46:-.19))return false;
   const from=new V(u.x,u.y+1.42,u.z),ray=new V(c.x,c.y+1,c.z).sub(from);
   const l=ray.length();
-  return !c.sim.castRay(new R.Ray(from,ray.normalize()),l,false,R.QueryFilterFlags.ONLY_FIXED);
+  const sight=new R.Ray(from,ray.normalize());
+  return !c.sim.castRay(sight,l,false,R.QueryFilterFlags.ONLY_FIXED)&&!c.structures?.hit(sight,l,false);
  }
  function decision(){
   if((radioTime-=.1)<=0)law.message='';

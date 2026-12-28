@@ -1,6 +1,6 @@
 import {CatmullRomCurve3,Vector3} from 'three';
 // Authored coordinates are east, south, elevation.
-import {routes as classicRoads} from './classic.mjs?v=7b3f56962545';
+import {routes as classicRoads} from './classic.mjs?v=8ea934e8b0e3';
 export const classic=typeof location==='undefined'?process.env.CHILL_CLASSIC==='1':new URLSearchParams(location.search).has('classic')||globalThis.classicMap===true;
 const routes=classic?classicRoads:{
  halka:[30,[[350,2100,12],[230,1700,18],[310,1250,24],[600,900,30],[1000,770,36],[1330,900,46],[1560,1120,56],[1850,1210,60],[2150,1190,56],[2500,1050,46],[2850,900,40],[3250,950,36],[3510,1200,30],[3560,1530,24],[3350,1850,16],[3000,1990,12],[2600,2060,12],[2250,2200,24],[1850,2290,34],[1450,2230,24],[1050,2310,13],[680,2320,9]]],

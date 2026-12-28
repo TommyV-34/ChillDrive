@@ -1,8 +1,8 @@
-import {walkers} from './walkers.mjs?v=7b3f56962545';
+import {walkers} from './walkers.mjs?v=8ea934e8b0e3';
 import * as T from 'three';
-import {roads,pose,junction} from './maps/routes.mjs?v=7b3f56962545';
-import {rand} from './maps/scenery.mjs?v=7b3f56962545';
-import {soft} from './model.mjs?v=7b3f56962545';
+import {roads,pose,junction} from './maps/routes.mjs?v=8ea934e8b0e3';
+import {rand} from './maps/scenery.mjs?v=8ea934e8b0e3';
+import {soft} from './model.mjs?v=8ea934e8b0e3';
 
 export function streetscape({root,material},belt){
  const solid=new T.MeshLambertMaterial(),light=new T.MeshBasicMaterial();
@@ -36,12 +36,12 @@ export function streetscape({root,material},belt){
  let last=-1;
  return c=>{
   const t=c.roadTime;
-  if(t>=last&&t-last<1/40)return;
+  if(t>=last&&t-last<1/(c.detail<.5?20:40))return;
   last=t;
   box.count=bulb.count=0;crowd.begin();
   for(const person of people){
    const {k,s,d,p,r}=person,dist=(p.x-c.x)**2+(p.z-c.z)**2;
-   if(dist>93**2)continue;
+   if(dist>(c.detail<.5?32:c.detail<1?62:93)**2||c.detail<1&&(!c.sight.sees(p.x,p.z,13)||c.detail<.5&&k%3))continue;
    const moving=k%3!==0;
    const phase=t*.13+k;
    person.fear=Math.max(0,Math.min(1,person.fear+(dist<14**2?.25:-.03)));
@@ -64,7 +64,7 @@ export function streetscape({root,material},belt){
    const near=(p.x-c.x)**2+(p.z-c.z)**2<300**2;
    if(near&&Math.sin(4*t+p.x)>.2)add(bulb,0xff3522,p.x,p.y+.6,p.z,.38,.52,.38);
    sprites.forEach((o,j)=>{
-    o.visible=near;if(!near)return;
+    o.visible=near&&(c.detail>=1||j%(c.detail<.5?4:2)===0);if(!o.visible)return;
     const f=(t*.14+j/7)%1;
     o.position.set(p.x+13*f*f,p.y+18*f,p.z+Math.sin(f*4));
     o.scale.setScalar(3+13*f);o.material.opacity=.44*(1-f);

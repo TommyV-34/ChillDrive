@@ -1,11 +1,11 @@
 import * as T from 'three';
-import {passArt} from './pass-art.mjs?v=7b3f56962545';
-import {track,count} from './track.mjs?v=7b3f56962545';
-import {route} from './maps/pass.mjs?v=7b3f56962545';
+import {passArt} from './pass-art.mjs?v=8ea934e8b0e3';
+import {track,count} from './track.mjs?v=8ea934e8b0e3';
+import {route} from './maps/pass.mjs?v=8ea934e8b0e3';
 
 export async function passView(scene,c){
  const decor=await passArt(scene,c);
- const chunks=[];
+ const chunks=[],terrain=[];
  const texture=async name=>{
   const m=await new T.TextureLoader().loadAsync('./assets/surfaces/'+name+'_diff_1k.jpg');
   m.wrapS=m.wrapT=T.RepeatWrapping;m.colorSpace=T.SRGBColorSpace;m.anisotropy=4;return m;
@@ -42,6 +42,7 @@ export async function passView(scene,c){
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(faces);
   g.computeVertexNormals();const o=new T.Mesh(g,m);o.receiveShadow=true;parent.add(o);
+  if(parent===scene){g.computeBoundingSphere();terrain.push(o)}
  }
  for(let i=0;i<count-1;i+=80){
   const group=new T.Group();scene.add(group);chunks.push([i,group]);
@@ -79,6 +80,25 @@ export async function passView(scene,c){
    group.add(studs);
   }
  }
+ // Same road vertices, one contiguous draw per material on lower tiers.
+ const strips=[];
+ for(const mat of [asphalt,grit,center,stripe]){
+  const vertices=[],coords=[],indices=[],offsets=[0];
+  for(const [,chunk] of chunks){
+   for(const m of chunk.children)if(m.material===mat){
+    const g=m.geometry,base=vertices.length/3;
+    for(const i of g.index.array)indices.push(i+base);
+    vertices.push(...g.attributes.position.array);coords.push(...g.attributes.uv.array);
+   }
+   offsets.push(indices.length);
+  }
+  const o=new T.Group();
+  mesh(o,vertices,coords,indices,mat);
+  const strip=o.children[0];scene.add(strip);strip.frustumCulled=false;strips.push({strip,offsets});
+ }
+ const dots=new T.InstancedMesh(new T.BoxGeometry(.11,.115,.16),cat,224);
+ dots.frustumCulled=false;scene.add(dots);
+ let first=-1,end=-1;
  const {nx,nz,cell,x0,z0,unit,h}=route.grid,levels=Float32Array.from(h,q=>q*unit);
  // Lower every 6 m cell touching the road, including its four corners.
  for(const p of track){
@@ -101,17 +121,45 @@ export async function passView(scene,c){
  scene.add(new T.HemisphereLight(0xb2ceff,0x6f5b50,.76));
  const moon=new T.DirectionalLight(0xb6d6ff,1.3);moon.position.set(65,80,-40);scene.add(moon);
  const vapour=new T.Group();scene.add(vapour);
- const {soft}=await import('./model.mjs?v=7b3f56962545');
+ const {soft}=await import('./model.mjs?v=8ea934e8b0e3');
  for(let i=0;i<11;i++){
   const v=new T.Sprite(new T.SpriteMaterial({map:soft,transparent:true,depthWrite:false,opacity:.046,color:0xc2dbff,blending:T.AdditiveBlending}));
   v.position.set(0,.71,-4-i*1.4);v.scale.set(3+i*.81,.84+i*.32,1);vapour.add(v);
  }
  const water=new T.Mesh(new T.PlaneGeometry(9000,9000),new T.MeshPhongMaterial({color:0x193c56,emissive:0x0b253e,shininess:40}));
  water.rotation.x=-Math.PI/2;scene.add(water);
+ for(const [,group] of chunks){group.updateMatrixWorld(true);group.updateMatrixWorld=()=>{}}
+ let last,px=Infinity,pz=Infinity;
  return ()=>{
+  const low=c.detail<.5,reduced=c.detail<1;
+  if(c.detail!==last){
+   for(const [i,v] of vapour.children.entries())v.visible=!reduced||i%(low?11:2)===0;
+   for(const [,group] of chunks)for(const m of group.children)if(m.isLineSegments)m.visible=!low;
+  }
+  if(last!==c.detail||Math.abs(c.x-px)+Math.abs(c.z-pz)>20){
+   last=c.detail;px=c.x;pz=c.z;
+   for(const tile of terrain){
+    const b=tile.geometry.boundingSphere;
+    tile.visible=!reduced||(px-b.center.x)**2+(pz-b.center.z)**2<(b.radius+(low?262:515))**2;
+   }
+  }
   vapour.visible=!c.fall;vapour.position.set(c.x,c.y,c.z);vapour.quaternion.copy(c.q);
   decor();
-  for(const [i,g] of chunks)g.visible=i<c.index+260&&i+80>c.index-210;
+  for(const [i,g] of chunks)g.visible=!reduced&&i<c.index+260&&i+80>c.index-210;
+  dots.visible=reduced;
+  for(const {strip} of strips)strip.visible=reduced;
+  if(reduced){
+   const lo=Math.max(0,Math.floor((c.index-210)/80)),hi=Math.min(chunks.length,Math.ceil((c.index+260)/80));
+   if(lo!==first||hi!==end){
+    first=lo;end=hi;
+    for(const {strip,offsets} of strips)strip.geometry.setDrawRange(offsets[lo],offsets[hi]-offsets[lo]);
+    dots.count=0;
+    for(let i=lo;i<hi;i++)for(const obj of chunks[i][1].children)if(obj.material===cat){
+     dots.instanceMatrix.array.set(obj.instanceMatrix.array,16*dots.count);dots.count+=obj.count;
+    }
+    dots.instanceMatrix.needsUpdate=true;
+   }
+  }
   return 1;
  };
 }

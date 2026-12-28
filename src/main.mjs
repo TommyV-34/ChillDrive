@@ -1,25 +1,26 @@
 import * as T from 'three';
-import {drive,createCar,step,changeWorld,reset,damp} from './drive.mjs?v=7b3f56962545';
-import {createSettings,rows} from './settings.mjs?v=7b3f56962545';
-import {output} from './render.mjs?v=7b3f56962545';
-import {selectMap} from './track.mjs?v=7b3f56962545';
-import {expressway} from './highway.mjs?v=7b3f56962545';
-import {mountain} from './land.mjs?v=7b3f56962545';
-import {atmosphere} from './atmosphere.mjs?v=7b3f56962545';
-import {badges} from './labels.mjs?v=7b3f56962545';
-import {loadCar} from './model.mjs?v=7b3f56962545';
-import {tyres} from './fx.mjs?v=7b3f56962545';
-import {session} from './session.mjs?v=7b3f56962545';
-import {controls,destination,bindGame} from './interface.mjs?v=7b3f56962545';
-import {garage,read} from './garage.mjs?v=7b3f56962545';
-import {governor,benchmark} from './quality.mjs?v=7b3f56962545';
-import {feedback,courseCamera} from './feel.mjs?v=7b3f56962545';
-import {download} from './transfers.mjs?v=7b3f56962545';
-import {vehicles,vehicleIndex} from './engines.mjs?v=7b3f56962545';
-import {scoreHUD} from './score.mjs?v=7b3f56962545';
-import {remember,returnOpen,switchCar} from './travel.mjs?v=7b3f56962545';
-import {orbit} from './orbit.mjs?v=7b3f56962545';
-import {sound} from './audio.mjs?v=7b3f56962545';
+import {drive,createCar,step,changeWorld,reset,damp} from './drive.mjs?v=8ea934e8b0e3';
+import {createSettings,rows} from './settings.mjs?v=8ea934e8b0e3';
+import {output} from './render.mjs?v=8ea934e8b0e3';
+import {selectMap} from './track.mjs?v=8ea934e8b0e3';
+import {expressway} from './highway.mjs?v=8ea934e8b0e3';
+import {mountain} from './land.mjs?v=8ea934e8b0e3';
+import {atmosphere} from './atmosphere.mjs?v=8ea934e8b0e3';
+import {badges} from './labels.mjs?v=8ea934e8b0e3';
+import {loadCar} from './model.mjs?v=8ea934e8b0e3';
+import {tyres} from './fx.mjs?v=8ea934e8b0e3';
+import {session} from './session.mjs?v=8ea934e8b0e3';
+import {controls,destination,bindGame} from './interface.mjs?v=8ea934e8b0e3';
+import {garage,read} from './garage.mjs?v=8ea934e8b0e3';
+import {viewport,diagnostics} from './visual-budget.mjs?v=8ea934e8b0e3';
+import {governor,benchmark} from './quality.mjs?v=8ea934e8b0e3';
+import {feedback,courseCamera} from './feel.mjs?v=8ea934e8b0e3';
+import {download} from './transfers.mjs?v=8ea934e8b0e3';
+import {vehicles,vehicleIndex} from './engines.mjs?v=8ea934e8b0e3';
+import {scoreHUD} from './score.mjs?v=8ea934e8b0e3';
+import {remember,returnOpen,switchCar} from './travel.mjs?v=8ea934e8b0e3';
+import {orbit} from './orbit.mjs?v=8ea934e8b0e3';
+import {sound} from './audio.mjs?v=8ea934e8b0e3';
 
 const $=id=>document.getElementById(id);
 async function start(){
@@ -36,14 +37,14 @@ async function start(){
  const profile=await garage(draw.renderer,models,audio,ensure,chosen);
  let model=await loadCar(scene,vehicles[profile.vehicle].url);
  model.color(profile.color);model.custom(profile.mods);
- const pass=profile.map==='touge'?await import('./maps/pass.mjs?v=7b3f56962545'):null;
+ const pass=profile.map==='touge'?await import('./maps/pass.mjs?v=8ea934e8b0e3'):null;
  if(pass)await pass.preparePass();
  selectMap(profile.map);
  const wait=document.createElement('div');wait.id='loading';wait.textContent='Sahne hazırlanıyor…';document.body.append(wait);
- const atlas=profile.map==='open'?await import('./maps/atlas.mjs?v=7b3f56962545'):null;
+ const atlas=profile.map==='open'?await import('./maps/atlas.mjs?v=8ea934e8b0e3'):null;
  if(atlas){
   wait.textContent='Açık Dünya hazırlanıyor…';
-  const path=(await import('./maps/routes.mjs?v=7b3f56962545')).classic?'./assets/atlas.bin':'./assets/strait.bin';
+  const path=(await import('./maps/routes.mjs?v=8ea934e8b0e3')).classic?'./assets/atlas.bin':'./assets/strait.bin';
   const [map]=await download([path],'Harita indiriliyor');
   atlas.loadAtlas(await map.arrayBuffer());
 
@@ -56,34 +57,35 @@ async function start(){
  profile.returnOpen=garage=>returnOpen(profile,garage);profile.remember=()=>remember(c,profile);
  if(c.open&&(profile.region||profile.spot)){c.destination=profile.spot||destination(profile.region);reset(c,true)}
  if(slideMap){c.drift=true;c.mode=1}
- const shower=c.rain?(await import('./rain.mjs?v=7b3f56962545')).rain(scene,cam):null;
+ const shower=c.rain?(await import('./rain.mjs?v=8ea934e8b0e3')).rain(scene,cam):null;
  display(c.drift);
  let options=settings.blend(c.mode);
  if(c.traffic){classic.userData.alternateLightRig=true;scene.add(classic)}
- const stadium=c.park&&!c.open?(await import('./stadium.mjs?v=7b3f56962545')).stadium(scene,c,cam):null;
- if(c.traffic||atlas)await (await import('./mint.mjs?v=7b3f56962545')).trafficModels();
- const passDraw=pass?await (await import('./pass-view.mjs?v=7b3f56962545')).passView(scene,c):null;
+ const stadium=c.park&&!c.open?(await import('./stadium.mjs?v=8ea934e8b0e3')).stadium(scene,c,cam):null;
+ if(c.traffic||atlas)await (await import('./mint.mjs?v=8ea934e8b0e3')).trafficModels();
+ const passDraw=pass?await (await import('./pass-view.mjs?v=8ea934e8b0e3')).passView(scene,c):null;
  const light=c.park||slideMap||pass?null:atmosphere(classic),land=c.park||slideMap||pass?null:c.traffic?expressway(classic,c.rain):mountain(scene,c.rain);
  let gold;
  if(c.traffic||atlas){
   const loading=$('loading')||document.createElement('div');loading.id='loading';loading.textContent='Altın Saat hazırlanıyor…';
   document.body.append(loading);
-  const {goldenHour}=await import('./golden.mjs?v=7b3f56962545');
+  const {goldenHour}=await import('./golden.mjs?v=8ea934e8b0e3');
   gold=await goldenHour(scene,cam,draw.renderer,!!atlas,c.rain);
   c.world=5;
 
  }
 
- const quality=governor(q=>{c.detail=q.detail;c.shadowRange=q.shadow;draw.quality(q);gold?.quality(q)});
+ const sight=c.sight=viewport();let stats,level;
+ const quality=governor(q=>{level=q;c.detail=q.detail;c.shadowRange=q.shadow;draw.quality(q);gold?.quality(q)});
  let policeView,mirror;
  if(atlas){
-  const {patrol}=await import('./police.mjs?v=7b3f56962545');
-  const view=await import('./police-view.mjs?v=7b3f56962545');
+  const {patrol}=await import('./police.mjs?v=8ea934e8b0e3');
+  const view=await import('./police-view.mjs?v=8ea934e8b0e3');
   const setting=$('police');$('policeRow').hidden=false;
   try{setting.value=storage?.getItem('chill.patrol')||'normal'}catch{}
   if(!setting.value)setting.value='normal';
   const law=patrol(c,setting.value);
-  mirror=(await import('./mirror.mjs?v=7b3f56962545')).rearMirror(draw.renderer,scene,c);
+  mirror=(await import('./mirror.mjs?v=8ea934e8b0e3')).rearMirror(draw.renderer,scene,c);
   const rear=$('mirror');$('mirrorRow').hidden=false;
   try{rear.checked=storage?.getItem('chill.mirror')!=='off'}catch{}
   rear.onchange=()=>{try{storage?.setItem('chill.mirror',rear.checked?'on':'off')}catch{}};
@@ -93,9 +95,11 @@ async function start(){
  const select=$('quality');
  let preset;
  try{preset=storage?.getItem('chill.quality')}catch{}
- const firstRun=!['low','medium','high','auto'].includes(preset);
- select.value=quality.select(firstRun?'high':preset);
- select.onchange=()=>{quality.select(select.value);try{storage?.setItem('chill.quality',select.value)}catch{}};
+ let initial;
+ try{initial=storage?.getItem('chill.initial45')}catch{}
+ const firstRun=!initial&&!['low','medium','high'].includes(preset);
+ select.value=quality.select(preset,initial);
+ select.onchange=()=>{quality.select(select.value,initial);try{storage?.setItem('chill.quality',select.value)}catch{}};
  let entered=performance.now();
  const slow=$('slowMotion');
  try{slow.checked=storage?.getItem('chill.slow')!=='off'}catch{}
@@ -140,9 +144,9 @@ async function start(){
  const online=profile.action!=='solo';
  slow.disabled=online;
  const heading=courseCamera(c),mouse=orbit($('game'));
- const contest=slideMap?await (await import('./slide-view.mjs?v=7b3f56962545')).competition(c,profile,scene,cam):null;
+ const contest=slideMap?await (await import('./slide-view.mjs?v=8ea934e8b0e3')).competition(c,profile,scene,cam):null;
  const scores=scoreHUD(c,profile,storage);
- const races=atlas?(await import('./race-view.mjs?v=7b3f56962545')).racing(c,profile,scene,()=>{
+ const races=atlas?(await import('./race-view.mjs?v=8ea934e8b0e3')).racing(c,profile,scene,()=>{
   follow=c.yaw;height=c.y;rise=0;fx.clear();
  }):null;
  const feel=feedback(c,online,()=>slow.checked&&!c.race,emit);
@@ -153,11 +157,11 @@ async function start(){
   if(stadium){stadium.join(friend,rank);reset(c,parked);fx.clear();return}
   c.safe=index;reset(c,parked,direction,parked?(rank%2?1.8:-1.8):0);follow=c.yaw;fx.clear();
  }):null;
- const downhill=pass?await (await import('./pass-mode.mjs?v=7b3f56962545')).descentMode(c,scene,profile,()=>{held.clear();fx.clear();height=c.y;rise=0;follow=c.yaw}):null;
+ const downhill=pass?await (await import('./pass-mode.mjs?v=8ea934e8b0e3')).descentMode(c,scene,profile,()=>{held.clear();fx.clear();height=c.y;rise=0;follow=c.yaw}):null;
  if(contest){codes.push('KeyY');codes.splice(codes.indexOf('Digit1'),5);codes.splice(codes.indexOf('KeyE'),1)}
  let looks,showLook;
  if(!contest&&!atlas&&!pass){
-  const theme=await import('./looks.mjs?v=7b3f56962545');
+  const theme=await import('./looks.mjs?v=8ea934e8b0e3');
   looks=theme.decorations(scene,c);
   const caption=document.createElement('div');caption.id='district';$('hud').append(caption);
   let hideLabel;
@@ -267,6 +271,8 @@ async function start(){
   }
   $('crash').hidden=!(c.fall||c.crashed);
   cam.fov=fov+Math.max(0,1.32-cam.aspect)*21;cam.updateProjectionMatrix();
+  sight.set(cam,!!c.law?.mirror);
+  stats?.(now,level,select.value,$('quality').dataset.fps==='on');
   shower?.update(c,now,party?.positions());
   fx.draw(c,elapsed);if(!listen)audio.play(c,warm||muted||document.hidden||!document.hasFocus());
   contest?.draw(dt);
@@ -306,8 +312,11 @@ async function start(){
    const text='Görüntü kalitesi ölçülüyor · '+s+' sn';
    if(wait.textContent!==text)wait.textContent=text;
   });
-  select.value=choice;select.onchange();
+  initial=choice;
+  try{storage?.setItem('chill.initial45',initial)}catch{}
+  if(select.value==='auto')quality.select('auto',choice);
  }
+ stats=diagnostics(draw.renderer);
  entered=previous=performance.now();wait.remove();audio.ignite();
  window.playing=true;ui.ac('oyun');watch();if(profile.spot)sessionStorage.removeItem('chill.driftReturn');if(profile.garage){ui.ac('esc');ui.ac('garaj')}
  frame(previous);

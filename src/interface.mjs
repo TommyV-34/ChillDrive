@@ -1,7 +1,7 @@
-import {listen,read} from './garage.mjs?v=7b3f56962545';
-import {regions,zone,neighbourhood} from './maps/regions.mjs?v=7b3f56962545';
-import {pose,roads} from './maps/routes.mjs?v=7b3f56962545';
-import {reset} from './drive.mjs?v=7b3f56962545';
+import {listen,read} from './garage.mjs?v=8ea934e8b0e3';
+import {regions,zone,neighbourhood} from './maps/regions.mjs?v=8ea934e8b0e3';
+import {pose,roads} from './maps/routes.mjs?v=8ea934e8b0e3';
+import {reset} from './drive.mjs?v=8ea934e8b0e3';
 
 const $=id=>document.getElementById(id);
 const quality={'Otomatik':'auto','Düşük':'low','Orta':'medium','Yüksek':'high'};
@@ -40,6 +40,7 @@ export function controls(settings,audio){
     try{localStorage.setItem(ad==='kalite'?'chill.quality':'chill.patrol',v)}catch{}
    }
   }
+  if(ad==='fps')$('quality').dataset.fps=deger==='Açık'?'on':'off';
   if(ad==='gosterge')$('ui').dataset.mode=deger;
   if(Object.hasOwn(settings.profile(active),ad)&&Number.isFinite(deger)){
    const modes=ad==='blur'||ad==='camera'?[false,true]:[active];
@@ -49,7 +50,7 @@ export function controls(settings,audio){
   for(const [id,bus] of Object.entries(keys))audio.volume(bus,master*(values[id]??(id==='siren'?60:['motor','turbo','pop'].includes(id)?80:70)));
   if(testing&&keys[ad]&&performance.now()-lastSample>140){audio.audition(keys[ad]);lastSample=performance.now()}
  }
- for(const key of ['ana','kalite','polis','gosterge','motorTip'])update(key,values[key]);
+ for(const key of ['ana','kalite','polis','gosterge','motorTip','fps'])update(key,values[key]);
  listen('ayar',({ad,deger})=>update(ad,deger));
  const content=$('ayarIc');
  function sync(){
